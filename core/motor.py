@@ -40,3 +40,17 @@ def resumen(trades: pd.DataFrame) -> dict:
         "max_DD_R": round((eq.cummax() - eq).max(), 1),
         "R_por_año": R.groupby(trades.t_salida.dt.year).sum().round(1).to_dict(),
     }
+
+def añadir_swap(trades: pd.DataFrame, swap_l, swap_s, punto: float) -> pd.DataFrame:
+    """Suma el swap a R_neto. Swap en puntos por noche (rollover a las 00:00 servidor),
+    triple el miércoles, sin swap en fin de semana. Si el swap es None, no hace nada."""
+    if swap_l is None or swap_s is None:
+        return trades
+    t = trades.copy()
+    def noches(a, b):
+        dias = pd.date_range(a.normalize(), b.normalize() - pd.Timedelta(days=1), freq="D")   # días cuyo rollover se cruza
+        return sum(3 if d.weekday() == 2 else (1 if d.weekday() < 5 else 0) for d in dias)
+    n = np.array([noches(a, b) for a, b in zip(t.t_entrada, t.t_salida)])
+    sw = np.where(t.direccion == "compra", swap_l, swap_s) * punto * n                         # swap total en precio
+    t["R_neto"] = t["R_neto"] + sw / t["riesgo"]
+    return t

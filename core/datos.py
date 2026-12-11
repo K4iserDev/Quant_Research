@@ -12,12 +12,19 @@ LIMPIO = RAIZ / "data"
 #   slippage   -> deslizamiento medio por operación en precio
 
 SPECS = {
+    # punto: tamaño del punto MT5 · suelo: spread mínimo (precio) · slippage (precio)
+    # comision: comisión ida y vuelta en precio · swap_l / swap_s: swap por noche en puntos (FTMO)
     "XAUUSD": {"punto": 0.01,  "suelo": 0.20,  "slippage": 0.05},
     "XAGUSD": {"punto": 0.001, "suelo": 0.02,  "slippage": 0.005},
     "BTCUSD": {"punto": 0.01,  "suelo": 10.0,  "slippage": 5.0},
-    "USDJPY": {"punto": 0.001, "suelo": 0.010, "slippage": 0.003},   # incluye comisión aprox.
-    "GBPJPY": {"punto": 0.001, "suelo": 0.015, "slippage": 0.004},   # incluye comisión aprox.
     "US500":  {"punto": 0.01,  "suelo": 0.50,  "slippage": 0.10},
+    # Pares con yen: comisión FTMO 5 EUR/lote por lado = 10 EUR ida y vuelta ≈ 0,017 JPY por unidad
+    "USDJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 2.02,   "swap_s": -19.15},
+    "GBPJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017, "swap_l": None,   "swap_s": None},
+    "EURJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 4.122,  "swap_s": -9.933},
+    "AUDJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 8.406,  "swap_s": -13.486},
+    "CADJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 2.574,  "swap_s": -6.446},
+    "CHFJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017, "swap_l": -10.637, "swap_s": 4.401},
 }
 
 
@@ -55,7 +62,7 @@ def aplicar_costes(df: pd.DataFrame, simbolo: str) -> pd.DataFrame:
     s = SPECS[simbolo]
     df = df.copy()
     df["spread"] = (df["spread_pts"] * s["punto"]).clip(lower=s["suelo"])   # spread real >= suelo
-    df["coste"] = df["spread"] + s["slippage"]                                # coste de ida y vuelta en precio
+    df["coste"] = df["spread"] + s["slippage"] + s.get("comision", 0.0)       # coste de ida y vuelta en precio
     return df
 
 
