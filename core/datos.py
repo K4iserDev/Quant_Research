@@ -77,7 +77,7 @@ def coste_en_R(coste: float, riesgo: float) -> float:
 
 
 if __name__ == "__main__":
-    csv = next((RAIZ / "data").glob("XAUUSD_M5_*.csv"))                # export manual de MT5
+    csv = next((RAIZ / "data"/ "raw").glob("XAUUSD_M5_*.csv"))                # export manual de MT5
     df, inf = preparar("XAUUSD", "M5", csv)
     for k, v in inf.items():
         print(f"{k:>15}: {v}")
