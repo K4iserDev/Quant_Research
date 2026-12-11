@@ -27,7 +27,7 @@ def operaciones(nombre: str, **cambios) -> pd.DataFrame:
     partes = []
     for lado, peso in cfg["lados"].items():
         t = simular(sen, nombre=nombre, simbolo=sym, lado=lado, tp=cfg["tp"])
-        t = añadir_swap(t, sp.get("swap_l"), sp.get("swap_s"), sp["punto"])
+        t = añadir_swap(t, sp)
         t["R_neto"] = t["R_neto"] * peso                                 # riesgo reducido en ese lado
         partes.append(t)
     return pd.concat(partes).sort_values("t_salida").reset_index(drop=True)

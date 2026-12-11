@@ -41,16 +41,23 @@ def resumen(trades: pd.DataFrame) -> dict:
         "R_por_año": R.groupby(trades.t_salida.dt.year).sum().round(1).to_dict(),
     }
 
-def añadir_swap(trades: pd.DataFrame, swap_l, swap_s, punto: float) -> pd.DataFrame:
-    """Suma el swap a R_neto. Swap en puntos por noche (rollover a las 00:00 servidor),
-    triple el miércoles, sin swap en fin de semana. Si el swap es None, no hace nada."""
-    if swap_l is None or swap_s is None:
+def añadir_swap(trades: pd.DataFrame, spec: dict) -> pd.DataFrame:
+    """Suma el swap a R_neto. Rollover a las 00:00 servidor; sin swap en fin de semana.
+    spec: swap_l / swap_s; swap_tipo "puntos" (por defecto, × punto) o "pct" (% anual del precio, /360);
+    swap_triple: día del cobro triple (2 = miércoles por defecto, 4 = viernes en cripto)."""
+    sl, ss = spec.get("swap_l"), spec.get("swap_s")
+    if sl is None or ss is None:
         return trades
     t = trades.copy()
+    triple = spec.get("swap_triple", 2)
     def noches(a, b):
-        dias = pd.date_range(a.normalize(), b.normalize() - pd.Timedelta(days=1), freq="D")   # días cuyo rollover se cruza
-        return sum(3 if d.weekday() == 2 else (1 if d.weekday() < 5 else 0) for d in dias)
+        dias = pd.date_range(a.normalize(), b.normalize() - pd.Timedelta(days=1), freq="D")  # rollovers cruzados
+        return sum(3 if d.weekday() == triple else (1 if d.weekday() < 5 else 0) for d in dias)
     n = np.array([noches(a, b) for a, b in zip(t.t_entrada, t.t_salida)])
-    sw = np.where(t.direccion == "compra", swap_l, swap_s) * punto * n                         # swap total en precio
-    t["R_neto"] = t["R_neto"] + sw / t["riesgo"]
+    tasa = np.where(t.direccion == "compra", sl, ss)
+    if spec.get("swap_tipo") == "pct":
+        por_noche = t.p_entrada * tasa / 100 / 360                                           # % anual del precio
+    else:
+        por_noche = tasa * spec["punto"]                                                     # puntos
+    t["R_neto"] = t["R_neto"] + por_noche * n / t["riesgo"]
     return t
