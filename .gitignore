@@ -11,6 +11,9 @@ __pycache__/
 # Variables de entorno
 .env
 
+#ocultamos los datos
+data/
+
 # Configuración de editores
 .vscode/
 .idea/
