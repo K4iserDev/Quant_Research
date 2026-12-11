@@ -72,3 +72,15 @@ fecha,linea,variante,ops,E_R,IC_bajo,t,total_R,sin_top1%,max_DD_R,años_pos
 2026-12-11 17:34,oro_londres_lado,ventas,399,-0.08,-0.187,-1.49,-31.8,-40.8,42.1,1/4
 2026-12-11 17:34,oro_londres_lado,ventas sin ADX,616,-0.046,-0.133,-1.02,-28.2,-46.1,43.0,1/4
 2026-12-11 17:34,oro_londres_lado,compras + ventas,762,0.042,-0.039,0.99,31.6,10.7,33.6,3/4
+2026-12-11 17:53,mercados_regla_oro,XAUUSD compra DEV,310,0.168,0.025,2.22,52.1,30.3,15.2,3/4
+2026-12-11 17:53,mercados_regla_oro,XAUUSD venta DEV,291,-0.039,-0.16,-0.64,-11.4,-21.8,19.3,2/5
+2026-12-11 17:53,mercados_regla_oro,XAGUSD compra DEV,371,-0.027,-0.151,-0.42,-10.0,-37.4,41.4,2/4
+2026-12-11 17:53,mercados_regla_oro,XAGUSD venta DEV,335,-0.003,-0.136,-0.04,-0.9,-31.0,26.0,2/4
+2026-12-11 17:53,mercados_regla_oro,BTCUSD compra DEV,519,0.043,-0.072,0.74,22.3,-12.6,20.7,3/5
+2026-12-11 17:53,mercados_regla_oro,BTCUSD venta DEV,480,-0.061,-0.154,-1.26,-29.3,-52.6,36.2,1/4
+2026-12-11 17:53,mercados_regla_oro,USDJPY compra DEV,306,0.194,0.052,2.5,59.5,36.2,7.7,3/4
+2026-12-11 17:53,mercados_regla_oro,USDJPY venta DEV,282,0.1,-0.057,1.21,28.3,11.3,12.7,4/5
+2026-12-11 17:53,mercados_regla_oro,GBPJPY compra DEV,281,0.117,-0.015,1.66,32.8,17.1,9.9,3/4
+2026-12-11 17:53,mercados_regla_oro,GBPJPY venta DEV,264,0.012,-0.122,0.16,3.1,-11.2,18.9,3/5
+2026-12-11 17:53,mercados_regla_oro,US500 compra DEV,313,0.039,-0.073,0.67,12.2,-4.4,12.6,3/4
+2026-12-11 17:53,mercados_regla_oro,US500 venta DEV,272,-0.075,-0.208,-1.03,-20.5,-39.5,36.9,2/5

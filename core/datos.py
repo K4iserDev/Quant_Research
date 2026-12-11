@@ -12,7 +12,12 @@ LIMPIO = RAIZ / "data"
 #   slippage   -> deslizamiento medio por operación en precio
 
 SPECS = {
-    "XAUUSD": {"punto": 0.01, "suelo": 0.20, "slippage": 0.05},
+    "XAUUSD": {"punto": 0.01,  "suelo": 0.20,  "slippage": 0.05},
+    "XAGUSD": {"punto": 0.001, "suelo": 0.02,  "slippage": 0.005},
+    "BTCUSD": {"punto": 0.01,  "suelo": 10.0,  "slippage": 5.0},
+    "USDJPY": {"punto": 0.001, "suelo": 0.010, "slippage": 0.003},   # incluye comisión aprox.
+    "GBPJPY": {"punto": 0.001, "suelo": 0.015, "slippage": 0.004},   # incluye comisión aprox.
+    "US500":  {"punto": 0.01,  "suelo": 0.50,  "slippage": 0.10},
 }
 
 
@@ -75,8 +80,10 @@ def coste_en_R(coste: float, riesgo: float) -> float:
 
 
 if __name__ == "__main__":
-    csv = next((RAIZ / "data"/ "raw").glob("XAUUSD_M5_*.csv"))                # export manual de MT5
-    df, inf = preparar("XAUUSD", "M5", csv)
-    for k, v in inf.items():
-        print(f"{k:>15}: {v}")
-    print(df[["close", "spread", "coste"]].tail())
+    for csv in sorted(RAW.glob("*_M5_*.csv")):                         # todos los exports de MT5 en data/raw
+        simbolo = csv.name.split("_")[0]
+        if simbolo not in SPECS:
+            print(f"{simbolo}: sin especificaciones en SPECS, se omite"); continue
+        df, inf = preparar(simbolo, "M5", csv)
+        print(f"{simbolo:7s} {inf['inicio']:%Y-%m-%d} → {inf['fin']:%Y-%m-%d} | velas {inf['velas']} | "
+              f"duplicados {inf['duplicados']} | spread 0: {inf['spread_cero_%']} % | coste medio {df['coste'].mean():.4f}")
