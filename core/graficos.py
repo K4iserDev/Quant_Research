@@ -64,3 +64,36 @@ def curvas(series: dict, titulo: str, corte_val="2024-01-01", ax=None):
     ax.axhline(0, color="black", lw=0.6)
     ax.set_title(titulo, weight="bold"); ax.set_ylabel("R"); ax.legend(loc="upper left", fontsize=9)
     return ax
+
+def panel_cartera(D, titulo="Cartera"):
+    """Equity de la cartera y de cada componente, drawdown, R por año apilado y correlación. D: R diario por columnas."""
+    import pandas as pd
+    fig = plt.figure(figsize=(13, 10)); gsp = fig.add_gridspec(3, 2, height_ratios=[2.2, 1, 1.4])
+    ax1 = fig.add_subplot(gsp[0, :]); ax2 = fig.add_subplot(gsp[1, :], sharex=ax1)
+    ax3 = fig.add_subplot(gsp[2, 0]); ax4 = fig.add_subplot(gsp[2, 1])
+    colores = [AZUL, "#f59e0b", "#7c3aed", VERDE]
+    port = D.sum(axis=1); eq = port.cumsum(); dd = eq - eq.cummax()
+    for c, col in zip(D.columns, colores):
+        ax1.plot(D[c].cumsum(), color=col, lw=1, alpha=0.8, label=f"{c} ({D[c].sum():+.0f} R)")
+    ax1.plot(eq, color="black", lw=2, label=f"Cartera ({eq.iloc[-1]:+.0f} R · DD {-dd.min():.0f} R)")
+    ax1.axvspan(pd.Timestamp("2024-01-01"), eq.index.max(), color=GRIS, alpha=0.15)
+    ax1.axhline(0, color="black", lw=0.6); ax1.legend(loc="upper left", fontsize=9); ax1.set_ylabel("R")
+    ax1.set_title(titulo, weight="bold")
+    ax2.fill_between(dd.index, dd.values, 0, color=ROJO, alpha=0.35); ax2.set_ylabel("Drawdown (R)")
+    y = D.groupby(D.index.year).sum(); pos = np.zeros(len(y)); neg = np.zeros(len(y))
+    for c, col in zip(D.columns, colores):                                   # barras apiladas (positivas arriba, negativas abajo)
+        v = y[c].values
+        ax3.bar(y.index.astype(str), v, bottom=np.where(v >= 0, pos, neg), color=col, label=c)
+        pos, neg = pos + v.clip(min=0), neg + v.clip(max=0)
+    ax3.plot(y.index.astype(str), y.sum(axis=1).values, "ko-", ms=4, label="Cartera")
+    ax3.axhline(0, color="black", lw=0.6); ax3.set_title("R por año"); ax3.legend(fontsize=8)
+    cr = D.corr(); ax4.imshow(cr.values, cmap="RdBu_r", vmin=-1, vmax=1)
+    etiquetas = [c.replace("Donchian ", "") for c in cr.columns]
+    ax4.set_xticks(range(len(cr))); ax4.set_xticklabels(etiquetas)
+    ax4.set_yticks(range(len(cr))); ax4.set_yticklabels(etiquetas)
+    for i in range(len(cr)):
+        for j in range(len(cr)):
+            ax4.text(j, i, f"{cr.values[i, j]:.2f}", ha="center", va="center", fontsize=10)
+    ax4.set_title("Correlación diaria")
+    fig.tight_layout()
+    return fig
