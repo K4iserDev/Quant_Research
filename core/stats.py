@@ -15,19 +15,23 @@ def ic_bootstrap(R, n=5000, bloque=1, seed=0):
     return np.percentile(medias, [2.5, 97.5])
 
 
-def control_azar(df_sen, simular, ops_real, n=50, seed=0):
+def control_azar(df_sen, simular, ops_real, n=50, seed=0, col="R_neto"):
     """Mismas salidas y mismo filtro, pero entrando en velas al azar ("comprar sin la señal").
+    La probabilidad de entrada se calibra para que el azar haga el mismo nº de operaciones que la estrategia.
     Devuelve el E_R de cada simulación y el p-valor de la estrategia frente al azar."""
     rng = np.random.default_rng(seed)
-    duracion = (ops_real.t_salida - ops_real.t_entrada).mean() / (df_sen.index[1] - df_sen.index[0])
-    libres = df_sen["filtro"].sum() - len(ops_real) * duracion       # velas disponibles para entrar
-    prob = len(ops_real) / max(libres, 1)                             # prob. de entrar por vela
+    objetivo = len(ops_real)
+    lo, hi = 1e-6, 1.0
+    for _ in range(14):                                               # bisección sobre la probabilidad
+        prob = (lo * hi) ** 0.5
+        k = len(simular(df_sen, aleatorio=rng.random(len(df_sen)) < prob))
+        lo, hi = (prob, hi) if k < objetivo else (lo, prob)
     e_azar = []
     for _ in range(n):
         mask = rng.random(len(df_sen)) < prob
-        e_azar.append(simular(df_sen, aleatorio=mask)["R_neto"].mean())
+        e_azar.append(simular(df_sen, aleatorio=mask)[col].mean())
     e_azar = np.array(e_azar)
-    p = ((e_azar >= ops_real["R_neto"].mean()).sum() + 1) / (n + 1)
+    p = ((e_azar >= ops_real[col].mean()).sum() + 1) / (n + 1)
     return e_azar, p
 
 

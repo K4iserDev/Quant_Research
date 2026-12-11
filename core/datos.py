@@ -56,9 +56,7 @@ def aplicar_costes(df: pd.DataFrame, simbolo: str) -> pd.DataFrame:
 
 def preparar(simbolo: str, tf: str, ruta_csv) -> tuple[pd.DataFrame, dict]:
     """Carga el CSV, guarda el original en data/raw, valida, aplica costes y guarda el limpio."""
-    RAW.mkdir(parents=True, exist_ok=True)
     df = cargar_mt5_csv(ruta_csv)
-    df.to_parquet(RAW / f"{simbolo}_{tf}.parquet")                     # copia original
     informe = validar(df)
     df = df[~df.index.duplicated(keep="first")]                         # quita duplicados si los hay
     df = aplicar_costes(df, simbolo)
