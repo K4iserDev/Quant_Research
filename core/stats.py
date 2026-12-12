@@ -59,3 +59,25 @@ def mcpt(df, pipeline, metrica_real, n=100):
     res = np.array([pipeline(permutar_velas(df, seed=s)) for s in range(n)])
     p = ((res >= metrica_real).sum() + 1) / (n + 1)
     return res, p
+
+def permutar_por_hora(df, seed=0):
+    """Mercado falso para estrategias intradía: baraja las velas entre días, dentro de la misma hora del día.
+    Conserva el perfil intradía de volatilidad (p. ej. rango asiático tranquilo y expansión en Londres/NY)
+    y destruye la continuidad de la dirección. Más exigente que permutar_velas para estrategias horarias."""
+    rng = np.random.default_rng(seed)
+    lo, lh, ll, lc = (np.log(df[c].values) for c in ("open", "high", "low", "close"))
+    gap = np.r_[0.0, lo[1:] - lc[:-1]]                                # apertura - cierre anterior
+    hi, lw, cu = lh - lo, ll - lo, lc - lo                            # vela relativa a su apertura
+    franja = (df.index.hour * 60 + df.index.minute).values           # minuto del día
+    idx = np.arange(len(df))
+    for f in np.unique(franja):
+        m = np.where(franja == f)[0]
+        idx[m] = m[rng.permutation(len(m))]
+    gap, hi, lw, cu = gap[idx], hi[idx], lw[idx], cu[idx]
+    gap[0] = 0.0
+    c = lc[0] - cu[0] + np.cumsum(gap + cu)                           # cierres nuevos (el primero no cambia)
+    o = c - cu
+    out = df.copy()
+    out["open"], out["close"] = np.exp(o), np.exp(c)
+    out["high"], out["low"] = np.exp(o + hi), np.exp(o + lw)
+    return out
