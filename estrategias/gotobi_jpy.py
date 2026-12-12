@@ -90,7 +90,10 @@ def simular(df: pd.DataFrame, nombre="Gotobi JPY", simbolo="USDJPY", dias=None, 
         i1 = np.searchsorted(tk_arr, np.datetime64(dia + h_sal))               # vela de las 09:55 Tokio
         if i0 >= len(df) or i1 >= len(df) or i1 <= i0 or tk[i0] >= dia + pd.Timedelta(hours=7.5):
             continue                                                           # sin datos en la ventana
-        if SP[i0] > MAX_SPREAD:
+        fin_ventana = np.searchsorted(tk_arr, np.datetime64(dia + pd.Timedelta(hours=7.5)))
+        while i0 < min(i1, fin_ventana) and SP[i0] > MAX_SPREAD:              # como el EA: si el spread es alto,
+            i0 += 1                                                            # reintenta hasta 7,5 h después
+        if i0 >= min(i1, fin_ventana):
             continue
         a = atr.get(df.index[i0].normalize())
         if a is None or pd.isna(a) or a <= 0:
