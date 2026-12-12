@@ -41,15 +41,28 @@ def noches(t0, t1, triple=4):
 
 def simular(df: pd.DataFrame, nombre="S2 USTEC", simbolo="USTEC", canales=CANALES, sigma=SIGMA, pos_canal=POS_CANAL,
             sl_atr=SL_ATR, be=BE_R, trail=(TRAIL_ACT, TRAIL_DIST), salida_recta=True, swap_pts=None, swap_frac=-6.1251 / 26317,
-            aleatorio=None, prob=0.05) -> pd.DataFrame:
+            aleatorio=None, prob=0.05, cerrar_viernes=None, horas=None, max_vol=None, sma_d1=None,
+            margen_salida=0.0) -> pd.DataFrame:
     """swap_frac: swap por noche como fracción del precio de entrada (por defecto el de FTMO hoy: -6,13 puntos con
                el Nasdaq en 26.317 = -0,023 %/noche ≈ -8,5 % anual). Escala con el precio, más realista que fijo.
     swap_pts: alternativa en puntos fijos por noche (ignora swap_frac); swap_frac=None y swap_pts=None = sin swap.
     aleatorio: np.random.Generator -> control: en vez de la señal, entra al azar (probabilidad 'prob' por vela y
-               canal) con las mismas salidas. Sirve para separar el edge de la subida del índice (beta)."""
+               canal) con las mismas salidas. Sirve para separar el edge de la subida del índice (beta).
+    cerrar_viernes: None (real) o hora "HH:MM" del servidor -> el viernes a esa hora cierra todo y no abre más
+                    hasta el lunes (evita el swap triple del fin de semana).
+    horas: None (real) o (inicio, fin) en horas del servidor -> solo abre si la vela de entrada empieza en ese tramo
+           (p. ej. (16, 23) = sesión cash de NY).
+    max_vol: None (real) o k -> no abre si el ATR H1 actual supera k veces su media de 100 velas (latigazos).
+    sma_d1: None (real) o N -> solo abre si el cierre diario de ayer está por encima de su media de N días.
+    margen_salida: 0 (real) o k -> la salida del canal exige cerrar por debajo de recta - k·sigma."""
     h = velas_h1(df)
     O, H, L, C, A, SP, CO = (h[c].values for c in ("open", "high", "low", "close", "atr", "spread", "coste"))
     idx = h.index
+    vol_rel = pd.Series(A, index=idx) / pd.Series(A, index=idx).rolling(100).mean()
+    VR = vol_rel.values
+    if sma_d1:
+        cd = df["close"].resample("D").last().dropna()
+        ok_sma = (cd > cd.rolling(sma_d1).mean()).shift(1).reindex(idx.normalize()).values
     abiertas = {n: [] for n in canales}                                 # posiciones por canal
     ultima = {n: -10 for n in canales}                                  # índice de la última entrada
     filas = []
@@ -64,7 +77,14 @@ def simular(df: pd.DataFrame, nombre="S2 USTEC", simbolo="USTEC", canales=CANALE
         filas.append([nombre, simbolo, "compra", idx[p["i"]], p["ent"], p["sl0"], idx[i], precio, p["R"],
                       R_bruto, p["coste"] / p["R"], R_bruto - p["coste"] / p["R"] + sw, motivo, p["canal"]])
 
+    h_vie = int(cerrar_viernes[:2]) if cerrar_viernes else None
     for i in range(max(canales) + 2, len(h)):
+        if h_vie is not None and idx[i].weekday() == 4 and idx[i].hour >= h_vie:
+            for n in canales:                                           # viernes: cierra todo y no abre
+                for p in abiertas[n]:
+                    cerrar(p, i, O[i], "viernes")
+                abiertas[n] = []
+            continue
         # 1) gestión con las velas cerradas: BE y trailing (se aplica a la apertura de la vela i)
         for n in canales:
             for p in list(abiertas[n]):
@@ -81,12 +101,18 @@ def simular(df: pd.DataFrame, nombre="S2 USTEC", simbolo="USTEC", canales=CANALE
         for n in canales:
             b, recta, sg = regresion(C[i - n:i])
             c1 = C[i - 1]
-            if abiertas[n] and salida_recta and c1 < recta:
+            if abiertas[n] and salida_recta and c1 < recta - margen_salida * sg:
                 for p in abiertas[n]:
                     cerrar(p, i, O[i], "recta")
                 abiertas[n] = []
                 continue
             senal = (aleatorio.random() < prob) if aleatorio is not None else (b > 0 and c1 - recta > sigma * sg)
+            if senal and horas and not (horas[0] <= idx[i].hour < horas[1]):
+                senal = False
+            if senal and max_vol and not (VR[i - 1] <= max_vol):
+                senal = False
+            if senal and sma_d1 and not (ok_sma[i] == True):
+                senal = False
             if senal and len(abiertas[n]) < pos_canal and i - ultima[n] >= 2:
                 atr = A[i - 2]
                 if np.isnan(atr) or atr <= 0:

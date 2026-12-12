@@ -26,6 +26,7 @@ SPECS = {
     "CADJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 2.574,  "swap_s": -6.446},
     "CHFJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017, "swap_l": -10.637, "swap_s": 4.401},
     "USTEC":  {"punto": 0.01,  "suelo": 1.00,  "slippage": 0.50},     # Nasdaq (FTMO: US100.cash); ~1,5 pt efectivo
+    "DE40":   {"punto": 0.01,  "suelo": 1.20,  "slippage": 0.50},     # DAX (FTMO: GER40.cash)
 }
 
 
