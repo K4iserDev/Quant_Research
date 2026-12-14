@@ -6,9 +6,10 @@ exporta los datos limpios en formato Parquet para el backtesting.
 from pathlib import Path
 import pandas as pd
 
-RAIZ = Path(__file__).resolve().parents[1]         
-RAW = RAIZ / "data" / "raw"                      
-LIMPIO = RAIZ / "data"                               
+RAIZ = Path(__file__).resolve().parents[1]
+RAW = RAIZ / "data" / "raw"
+LIMPIO = RAIZ / "data"
+CORTE_VALIDACION = "2024-01-01"                     # desarrollo: antes · validación: desde esta fecha
 
 # Especificaciones por símbolo (precios en la divisa del símbolo)
 #   punto      -> tamaño de 1 punto de MT5 (el spread del CSV viene en puntos)
@@ -30,7 +31,7 @@ SPECS = {
     "AUDJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 8.406,  "swap_s": -13.486},
     "CADJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 2.574,  "swap_s": -6.446},
     "CHFJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017, "swap_l": -10.637, "swap_s": 4.401},
-    "USTEC":  {"punto": 0.01,  "suelo": 1.00,  "slippage": 0.50},   # Nasdaq (FTMO: US100.cash)  
+    "USTEC":  {"punto": 0.01,  "suelo": 1.00,  "slippage": 0.50},   # Nasdaq (FTMO: US100.cash)
     "DE40":   {"punto": 0.01,  "suelo": 1.20,  "slippage": 0.50},   # DAX (FTMO: GER40.cash)
 }
 
@@ -38,7 +39,7 @@ SPECS = {
 def cargar_mt5_csv(ruta) -> pd.DataFrame:
     """Lee un export de MT5 (tabulador, cabeceras <DATE> <TIME>...) y devuelve velas indexadas por hora."""
     df = pd.read_csv(ruta, sep="\t")
-    df.columns = [c.strip("<>").lower() for c in df.columns]            
+    df.columns = [c.strip("<>").lower() for c in df.columns]
     df.index = pd.to_datetime(df.pop("date") + " " + df.pop("time"),
                               format="%Y.%m.%d %H:%M:%S")               # unimos las fechas y la hora
     df.index.name = "time"
@@ -74,7 +75,7 @@ def aplicar_costes(df: pd.DataFrame, simbolo: str) -> pd.DataFrame:
 
 
 def preparar(simbolo: str, tf: str, ruta_csv) -> tuple[pd.DataFrame, dict]:
-    """Carga el CSV, guarda el original en data/raw, valida, aplica costes y guarda el limpio."""
+    """Carga el CSV de data/raw, lo valida, aplica costes y guarda el parquet limpio en data/."""
     df = cargar_mt5_csv(ruta_csv)
     informe = validar(df)
     df = df[~df.index.duplicated(keep="first")]                         # quita duplicados si los hay
@@ -86,11 +87,6 @@ def preparar(simbolo: str, tf: str, ruta_csv) -> tuple[pd.DataFrame, dict]:
 def cargar(simbolo: str, tf: str) -> pd.DataFrame:
     """Lee el parquet limpio ya preparado."""
     return pd.read_parquet(LIMPIO / f"{simbolo}_{tf}.parquet")
-
-
-def coste_en_R(coste: float, riesgo: float) -> float:
-    """Coste de una operación expresado en R (riesgo = distancia entrada-SL en precio)."""
-    return coste / riesgo
 
 
 if __name__ == "__main__":

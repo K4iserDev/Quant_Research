@@ -1,10 +1,14 @@
 """Configuración de las tres Donchian de la Cartera_10_FTMO tras la revalidación.
 Cada entrada: símbolo, filtro ADX, take profit, peso de cada lado (1 = riesgo completo)
 y si se bloquean las entradas en fin de semana (hora servidor)."""
+import sys
+from pathlib import Path
 import numpy as np
 import pandas as pd
-from core.datos import cargar, SPECS
-from core.motor import añadir_swap
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from core.datos import cargar, SPECS, CORTE_VALIDACION
+from core.motor import añadir_swap, diario                             # diario se reexporta para los notebooks
 from estrategias.donchian_oro import señales, simular
 
 CARTERA = {
@@ -33,10 +37,6 @@ def operaciones(nombre: str, **cambios) -> pd.DataFrame:
     return pd.concat(partes).sort_values("t_salida").reset_index(drop=True)
 
 
-def diario(t: pd.DataFrame) -> pd.Series:
-    """R por día de cierre."""
-    return t.groupby(t["t_salida"].dt.normalize())["R_neto"].sum()
-
 def cartera_diaria(**cambios_por_estrategia) -> pd.DataFrame:
     """R diario de cada Donchian (columnas) en un mismo calendario. Mismo riesgo por estrategia."""
     cols = {n: diario(operaciones(n, **cambios_por_estrategia.get(n, {}))) for n in CARTERA}
@@ -52,4 +52,10 @@ def metricas(s: pd.Series) -> dict:
             "Sharpe_anual": round(s.mean() / s.std() * np.sqrt(252), 2),
             "meses_pos_%": round((m > 0).mean() * 100), "años_pos": f"{(y > 0).sum()}/{len(y)}",
             "peor_dia_R": round(s.min(), 1), "peor_mes_R": round(m.min(), 1),
-            "desarrollo_R": round(s[:"2023"].sum(), 1), "validación_R": round(s["2024":].sum(), 1)}
+            "desarrollo_R": round(s[s.index < CORTE_VALIDACION].sum(), 1),
+            "validación_R": round(s[s.index >= CORTE_VALIDACION].sum(), 1)}
+
+
+if __name__ == "__main__":
+    D = cartera_diaria()
+    print(pd.DataFrame({**{c: metricas(D[c]) for c in D.columns}, "CARTERA": metricas(D.sum(axis=1))}).T)

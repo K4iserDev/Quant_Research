@@ -12,7 +12,7 @@ import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from core.datos import cargar, SPECS
-from core.motor import COLUMNAS, resumen, añadir_swap
+from core.motor import COLUMNAS, resumen, añadir_swap, atr_diario
 
 SALIDA_TOKIO = "09:55"
 SL_ATR = 1.0
@@ -51,13 +51,6 @@ def dias_gotobi(inicio, fin, festivos=False) -> pd.Series:
     return pd.Series(out).sort_index()
 
 
-def atr_diario(df: pd.DataFrame, n=14) -> pd.Series:
-    """ATR(14) de MT5 (media SIMPLE del rango verdadero) por día de servidor; valor de AYER para cada fecha."""
-    d = df.resample("D").agg({"high": "max", "low": "min", "close": "last"}).dropna()
-    tr = pd.concat([d.high - d.low, (d.high - d.close.shift()).abs(), (d.low - d.close.shift()).abs()], axis=1).max(axis=1)
-    return tr.rolling(n).mean().shift(1)
-
-
 def simular(df: pd.DataFrame, nombre="Gotobi JPY", simbolo="USDJPY", dias=None, salida=SALIDA_TOKIO,
             sl_atr=SL_ATR, aleatorio=None, con_swap=True, festivos=False,
             be=None, trail=None, tp=None) -> pd.DataFrame:
@@ -80,7 +73,7 @@ def simular(df: pd.DataFrame, nombre="Gotobi JPY", simbolo="USDJPY", dias=None, 
         dias = tipos.index.intersection(habiles)
     if aleatorio is not None:
         dias = pd.DatetimeIndex(np.sort(aleatorio.choice(habiles, size=len(dias), replace=False)))
-    atr = atr_diario(df)
+    atr = atr_diario(df)                                                       # media simple, como iATR de MT5
     h_sal = pd.Timedelta(salida + ":00")
     filas = []
     O, H, L, C, SP, CO = (df[c].values for c in ("open", "high", "low", "close", "spread", "coste"))

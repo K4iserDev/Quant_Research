@@ -6,7 +6,6 @@ OCO, 1 operación al día, sin TP. Cierre a las 23:50. Intradía: sin swap.
 Peor caso intrabarra: si en la vela de entrada también se toca el SL, cuenta el SL."""
 import sys
 from pathlib import Path
-import numpy as np
 import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))

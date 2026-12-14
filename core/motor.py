@@ -6,13 +6,33 @@ COLUMNAS = ["estrategia", "simbolo", "direccion", "t_entrada", "p_entrada", "sl_
             "t_salida", "p_salida", "riesgo", "R_bruto", "coste_R", "R_neto", "motivo"]
 
 
+def velas_diarias(df: pd.DataFrame) -> pd.DataFrame:
+    """Velas diarias (día de servidor) a partir de velas intradía; quita los días sin datos."""
+    agg = {"open": "first", "high": "max", "low": "min", "close": "last"}
+    return df.resample("D").agg({c: f for c, f in agg.items() if c in df}).dropna()
+
+
+def rango_verdadero(d: pd.DataFrame) -> pd.Series:
+    """True range: máximo de (high - low, |high - cierre anterior|, |low - cierre anterior|)."""
+    h, l, c = d["high"], d["low"], d["close"]
+    return pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
+
+
+def atr_diario(df: pd.DataFrame, n: int = 14, metodo: str = "sma") -> pd.Series:
+    """ATR(n) diario con el valor de AYER en cada fecha (sin mirar el futuro).
+    metodo: "sma" (media simple, como iATR de MT5) o "wilder" (media exponencial 1/n)."""
+    tr = rango_verdadero(velas_diarias(df))
+    atr = tr.rolling(n).mean() if metodo == "sma" else tr.ewm(alpha=1 / n, adjust=False).mean()
+    return atr.shift(1)
+
+
 def adx(d: pd.DataFrame, n: int = 14) -> pd.Series:
     """ADX de Wilder sobre velas (columnas high, low, close)."""
-    h, l, c = d["high"], d["low"], d["close"]
+    h, l = d["high"], d["low"]
     up, dn = h.diff(), -l.diff()
     pdm = np.where((up > dn) & (up > 0), up, 0.0)                     # +DM
     ndm = np.where((dn > up) & (dn > 0), dn, 0.0)                     # -DM
-    tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
+    tr = rango_verdadero(d)
     w = lambda x: pd.Series(x, index=d.index).ewm(alpha=1 / n, adjust=False).mean()   # suavizado Wilder
     atr = w(tr)
     pdi, ndi = 100 * w(pdm) / atr, 100 * w(ndm) / atr
@@ -40,6 +60,7 @@ def resumen(trades: pd.DataFrame) -> dict:
         "max_DD_R": round((eq.cummax() - eq).max(), 1),
         "R_por_año": R.groupby(trades.t_salida.dt.year).sum().round(1).to_dict(),
     }
+
 
 def añadir_swap(trades: pd.DataFrame, spec: dict) -> pd.DataFrame:
     """Suma el swap a R_neto. Rollover a las 00:00 servidor; sin swap en fin de semana.

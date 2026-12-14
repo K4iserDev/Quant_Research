@@ -6,12 +6,11 @@ Simulación en M5: peor caso intrabarra (si en la vela de entrada también se to
 si en una vela se tocan ambos lados, se entra por el más cercano a la apertura y se cuenta como pérdida)."""
 import sys
 from pathlib import Path
-import numpy as np
 import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from core.datos import cargar
-from core.motor import COLUMNAS, resumen
+from core.motor import COLUMNAS, resumen, atr_diario
 
 RANGO_INI, RANGO_FIN, SALIDA = "03:00", "06:00", "20:55"
 MAX_RANGO_PCT = 0.6
@@ -47,9 +46,7 @@ def simular(df: pd.DataFrame, nombre="Range Breakout JPY", simbolo="USDJPY", ran
         alcista = (cierres > cierres.rolling(tendencia).mean()).shift(1)  # dato de AYER: sin mirar el futuro
     atr_ayer = None
     if min_rango_atr:
-        d = df.resample("D").agg({"high": "max", "low": "min", "close": "last"}).dropna()
-        tr = pd.concat([d.high - d.low, (d.high - d.close.shift()).abs(), (d.low - d.close.shift()).abs()], axis=1).max(axis=1)
-        atr_ayer = tr.ewm(alpha=1 / 14, adjust=False).mean().shift(1)  # ATR(14) Wilder de AYER
+        atr_ayer = atr_diario(df, 14, metodo="wilder")                 # ATR(14) Wilder de AYER
     atr_m5 = None
     if max_compresion:
         tr5 = pd.concat([df.high - df.low, (df.high - df.close.shift()).abs(), (df.low - df.close.shift()).abs()], axis=1).max(axis=1)

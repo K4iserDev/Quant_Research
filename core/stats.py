@@ -1,7 +1,6 @@
 """Estadística común: controles contra el azar, MCPT e intervalo de confianza por bootstrap.
 Todo trabaja sobre el formato común de operaciones (columna R_neto)."""
 import numpy as np
-import pandas as pd
 
 
 def ic_bootstrap(R, n=5000, bloque=1, seed=0):

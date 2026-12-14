@@ -1,12 +1,16 @@
 """
-Visualización y generación de gráficos 
-estadísticos para el análisis y evaluación 
+Visualización y generación de gráficos
+estadísticos para el análisis y evaluación
 de estrategias y carteras.
 """
+from itertools import cycle
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
+from core.datos import CORTE_VALIDACION
 
 AZUL, ROJO, GRIS, VERDE = "#2563eb", "#dc2626", "#9ca3af", "#16a34a"
+PALETA = [AZUL, "#f59e0b", "#7c3aed", VERDE, ROJO, "#0891b2", "#db2777", "#65a30d", "#ea580c", "#475569"]
 
 
 def equity(trades, corte_val=None, ax=None):
@@ -51,13 +55,13 @@ def contra_azar(valores, real, p, titulo, ax=None):
     ax.set_title(titulo); ax.set_xlabel("E_R"); ax.legend()
     return ax
 
-def curvas(series: dict, titulo: str, corte_val="2024-01-01", ax=None):
+
+
+def curvas(series: dict, titulo: str, corte_val=CORTE_VALIDACION, ax=None):
     """Varias curvas de equity (series diarias de R) en un mismo gráfico, con métricas en la leyenda."""
-    import pandas as pd
     ax = ax or plt.subplots(figsize=(11, 4.5))[1]
-    colores = [AZUL, VERDE, "#f59e0b", ROJO, "#7c3aed"]
     fin = None
-    for (nombre, s), col in zip(series.items(), colores):
+    for (nombre, s), col in zip(series.items(), cycle(PALETA)):
         eq = s.sort_index().cumsum()
         dd = (eq.cummax() - eq).max()
         ax.plot(eq.index, eq.values, color=col, lw=1.5,
@@ -69,18 +73,19 @@ def curvas(series: dict, titulo: str, corte_val="2024-01-01", ax=None):
     ax.set_title(titulo, weight="bold"); ax.set_ylabel("R"); ax.legend(loc="upper left", fontsize=9)
     return ax
 
-def panel_cartera(D, titulo="Cartera"):
+
+def panel_cartera(D, titulo="Cartera", corte_val=CORTE_VALIDACION):
     """Equity de la cartera y de cada componente, drawdown, R por año apilado y correlación. D: R diario por columnas."""
-    import pandas as pd
     fig = plt.figure(figsize=(13, 10)); gsp = fig.add_gridspec(3, 2, height_ratios=[2.2, 1, 1.4])
     ax1 = fig.add_subplot(gsp[0, :]); ax2 = fig.add_subplot(gsp[1, :], sharex=ax1)
     ax3 = fig.add_subplot(gsp[2, 0]); ax4 = fig.add_subplot(gsp[2, 1])
-    colores = [AZUL, "#f59e0b", "#7c3aed", VERDE]
+    colores = [c for c, _ in zip(cycle(PALETA), D.columns)]                  # un color por estrategia
     port = D.sum(axis=1); eq = port.cumsum(); dd = eq - eq.cummax()
     for c, col in zip(D.columns, colores):
         ax1.plot(D[c].cumsum(), color=col, lw=1, alpha=0.8, label=f"{c} ({D[c].sum():+.0f} R)")
     ax1.plot(eq, color="black", lw=2, label=f"Cartera ({eq.iloc[-1]:+.0f} R · DD {-dd.min():.0f} R)")
-    ax1.axvspan(pd.Timestamp("2024-01-01"), eq.index.max(), color=GRIS, alpha=0.15)
+    if corte_val is not None:
+        ax1.axvspan(pd.Timestamp(corte_val), eq.index.max(), color=GRIS, alpha=0.15)
     ax1.axhline(0, color="black", lw=0.6); ax1.legend(loc="upper left", fontsize=9); ax1.set_ylabel("R")
     ax1.set_title(titulo, weight="bold")
     ax2.fill_between(dd.index, dd.values, 0, color=ROJO, alpha=0.35); ax2.set_ylabel("Drawdown (R)")

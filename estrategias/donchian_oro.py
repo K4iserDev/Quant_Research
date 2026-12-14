@@ -9,7 +9,7 @@ import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from core.datos import cargar
-from core.motor import COLUMNAS, adx, resumen
+from core.motor import COLUMNAS, adx, resumen, velas_diarias
 
 N_ENT, N_SAL, ADX_MIN = 288, 144, 20
 
@@ -21,8 +21,7 @@ def señales(df: pd.DataFrame, n_ent=N_ENT, n_sal=N_SAL, adx_min=ADX_MIN) -> pd.
     df["trail"] = df["low"].rolling(n_sal).min().shift(1)           # mínimo N_SAL velas (trailing compra)
     df["nivel_v"] = df["low"].rolling(n_ent).min().shift(1)         # mínimo N_ENT velas (entrada venta)
     df["trail_v"] = df["high"].rolling(n_sal).max().shift(1)        # máximo N_SAL velas (trailing venta)
-    d = df.resample("1D").agg({"high": "max", "low": "min", "close": "last"}).dropna()
-    adx_ayer = adx(d).shift(1)                                       # ADX del día anterior
+    adx_ayer = adx(velas_diarias(df)).shift(1)                                       # ADX del día anterior
     df["filtro"] = (adx_ayer.reindex(df.index.normalize()).values > adx_min) if adx_min else True
     return df
 
@@ -56,13 +55,13 @@ def simular(df: pd.DataFrame, nombre="Donchian oro", simbolo="XAUUSD", aleatorio
                 i_ent, dentro = i, True
                 if s * (contra[i] - sl) <= 0:                        # peor caso: SL en la misma vela
                     sal = min(o[i], sl) if s == 1 else max(o[i], sl)
-                    ops.append((i_ent, ent, sl0, i, sal, "SL misma vela", coste[i_ent]))
+                    ops.append((i_ent, ent, sl0, i, sal, "SL", coste[i_ent]))
                     dentro = False
             continue
         sl = max(sl, trail[i]) if s == 1 else min(sl, trail[i])      # trailing: solo a favor
         if s * (contra[i] - sl) <= 0:                                # SL primero (peor caso)
             sal = min(o[i], sl) if s == 1 else max(o[i], sl)
-            ops.append((i_ent, ent, sl0, i, sal, "SL/trailing", coste[i_ent]))
+            ops.append((i_ent, ent, sl0, i, sal, "SL" if sl == sl0 else "trailing", coste[i_ent]))
             dentro = False
         elif obj is not None and s * (lejos[i] - obj) >= 0:          # take profit
             sal = max(o[i], obj) if s == 1 else min(o[i], obj)

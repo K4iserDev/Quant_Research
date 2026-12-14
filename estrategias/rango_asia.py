@@ -10,8 +10,10 @@ import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
+
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from core.motor import COLUMNAS
+from core.datos import cargar
+from core.motor import COLUMNAS, resumen, velas_diarias
 
 PRESETS = {
     "USDJPY": dict(ini="01:05", fin="06:40", limite="16:40", salida="18:20", sl="opuesto", sl_pct=None, max_cuerpo_pct=0.35, max_ayer_atr=None, max_ayer_pct=None),
@@ -19,9 +21,14 @@ PRESETS = {
 }
 
 
-def simular(df, simbolo="USDJPY", nombre="Rango Asia", aleatorio=None, **cambios):
+def simular(df: pd.DataFrame, nombre="Rango Asia", simbolo="USDJPY", aleatorio=None, **cambios) -> pd.DataFrame:
+    """Recorre los días y devuelve las operaciones en el formato común.
+    simbolo: elige el preset (USDJPY o XAUUSD; admite sufijos como 'XAUUSD_duka').
+    aleatorio: np.random.Generator -> misma entrada, dirección al revés con probabilidad 0,5 (control).
+    cambios: sobrescribe cualquier parámetro del preset (ini, fin, limite, salida, sl, sl_pct, max_cuerpo_pct,
+             max_ayer_atr, max_ayer_pct)."""
     p = {**PRESETS[simbolo.split("_")[0]], **cambios}
-    D = df.resample("D").agg({"open": "first", "high": "max", "low": "min", "close": "last"}).dropna()
+    D = velas_diarias(df)
     D = D[D.index.weekday < 5]
     rg = D.high - D.low
     ayer_atr = (rg / rg.rolling(20).mean().shift(1)).shift(1)
@@ -77,3 +84,8 @@ def simular(df, simbolo="USDJPY", nombre="Rango Asia", aleatorio=None, **cambios
                 break
             i = k + 1
     return pd.DataFrame(filas, columns=COLUMNAS)
+
+
+if __name__ == "__main__":
+    for sym in PRESETS:
+        print(sym, resumen(simular(cargar(sym, "M5"), simbolo=sym)))
