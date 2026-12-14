@@ -1,4 +1,8 @@
-"""Gráficos estándar del informe de cada estrategia (formato común de operaciones)."""
+"""
+Visualización y generación de gráficos 
+estadísticos para el análisis y evaluación 
+de estrategias y carteras.
+"""
 import numpy as np
 import matplotlib.pyplot as plt
 

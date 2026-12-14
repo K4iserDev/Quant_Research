@@ -1,4 +1,8 @@
-"""Fase 2 - Datos y costes: carga del export de MT5, validación y modelo de costes."""
+"""
+Procesa los datos históricos de MT5: carga los CSV originales,
+valida su calidad, aplica costes de ejecución realistas y
+exporta los datos limpios en formato Parquet para el backtesting.
+"""
 from pathlib import Path
 import pandas as pd
 
@@ -7,13 +11,13 @@ RAW = RAIZ / "data" / "raw"
 LIMPIO = RAIZ / "data"                               
 
 # Especificaciones por símbolo (precios en la divisa del símbolo)
-#   punto      -> tamaño de 1 punto de MT5 (el spread del CSV viene en puntos)
-#   suelo      -> spread mínimo realista en precio (el campo SPREAD del export subestima)
+#   punto      -> lotes de entrada
+#   suelo      -> spread mínimo realista en precio
 #   slippage   -> deslizamiento medio por operación en precio
+#   comision   -> comisión ida y vuelta en precio
+#   swap_l/_s  -> swap por noche en puntos (FTMO)
 
 SPECS = {
-    # punto: tamaño del punto MT5 · suelo: spread mínimo (precio) · slippage (precio)
-    # comision: comisión ida y vuelta en precio · swap_l / swap_s: swap por noche en puntos (FTMO)
     "XAUUSD": {"punto": 0.01,  "suelo": 0.20,  "slippage": 0.05, "comision": 0.03, "swap_l": -85, "swap_s": -27},
     "BTCUSD": {"punto": 0.01,  "suelo": 10.0,  "slippage": 5.0, "comision_pct": 0.065,
                "swap_l": -30, "swap_s": -30, "swap_tipo": "pct", "swap_triple": 4},
@@ -25,17 +29,17 @@ SPECS = {
     "AUDJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 8.406,  "swap_s": -13.486},
     "CADJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 2.574,  "swap_s": -6.446},
     "CHFJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017, "swap_l": -10.637, "swap_s": 4.401},
-    "USTEC":  {"punto": 0.01,  "suelo": 1.00,  "slippage": 0.50},     # Nasdaq (FTMO: US100.cash); ~1,5 pt efectivo
-    "DE40":   {"punto": 0.01,  "suelo": 1.20,  "slippage": 0.50},     # DAX (FTMO: GER40.cash)
+    "USTEC":  {"punto": 0.01,  "suelo": 1.00,  "slippage": 0.50},    
+    "DE40":   {"punto": 0.01,  "suelo": 1.20,  "slippage": 0.50},   
 }
 
 
 def cargar_mt5_csv(ruta) -> pd.DataFrame:
     """Lee un export de MT5 (tabulador, cabeceras <DATE> <TIME>...) y devuelve velas indexadas por hora."""
     df = pd.read_csv(ruta, sep="\t")
-    df.columns = [c.strip("<>").lower() for c in df.columns]            # <OPEN> -> open
+    df.columns = [c.strip("<>").lower() for c in df.columns]            
     df.index = pd.to_datetime(df.pop("date") + " " + df.pop("time"),
-                              format="%Y.%m.%d %H:%M:%S")               # une fecha y hora
+                              format="%Y.%m.%d %H:%M:%S")               # unimos las fechas y la hora
     df.index.name = "time"
     df = df.rename(columns={"spread": "spread_pts"}).drop(columns="vol", errors="ignore")
     return df.sort_index()
@@ -64,7 +68,7 @@ def aplicar_costes(df: pd.DataFrame, simbolo: str) -> pd.DataFrame:
     s = SPECS[simbolo]
     df = df.copy()
     df["spread"] = (df["spread_pts"] * s["punto"]).clip(lower=s["suelo"])   # spread real >= suelo
-    df["coste"] = (df["spread"] + s["slippage"] + s.get("comision", 0.0)   + df["close"] * s.get("comision_pct", 0.0) / 100)        # comisión en % del precio (cripto)
+    df["coste"] = (df["spread"] + s["slippage"] + s.get("comision", 0.0)   + df["close"] * s.get("comision_pct", 0.0) / 100)   # comisión en % del precio (cripto)
     return df
 
 

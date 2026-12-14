@@ -21,3 +21,5 @@ data/
 # Archivos del sistema
 .DS_Store
 Thumbs.db
+
+!data/README.md
