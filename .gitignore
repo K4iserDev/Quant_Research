@@ -19,7 +19,14 @@ data/
 .idea/
 
 # Archivos del sistema
-.DS_Store
+.DS_Store# EAs de MetaTrader (privados)
+mql5/
 Thumbs.db
 
+# Datos (se generan en local, ver data/README.md)
+
+data/*
 !data/README.md
+
+# EAs de MetaTrader (privados)
+mql5/

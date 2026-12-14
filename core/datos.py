@@ -11,11 +11,12 @@ RAW = RAIZ / "data" / "raw"
 LIMPIO = RAIZ / "data"                               
 
 # Especificaciones por símbolo (precios en la divisa del símbolo)
-#   punto      -> lotes de entrada
-#   suelo      -> spread mínimo realista en precio
+#   punto      -> tamaño de 1 punto de MT5 (el spread del CSV viene en puntos)
+#   suelo      -> spread mínimo realista en precio (el SPREAD del export lo subestima)
 #   slippage   -> deslizamiento medio por operación en precio
-#   comision   -> comisión ida y vuelta en precio
-#   swap_l/_s  -> swap por noche en puntos (FTMO)
+#   comision   -> comisión ida y vuelta en precio (comision_pct: en % del precio, cripto)
+#   swap_l/_s  -> swap por noche de compras/ventas en puntos (swap_tipo "pct": % anual)
+#   swap_triple -> día del swap triple (2 = miércoles por defecto, 4 = viernes en cripto)
 
 SPECS = {
     "XAUUSD": {"punto": 0.01,  "suelo": 0.20,  "slippage": 0.05, "comision": 0.03, "swap_l": -85, "swap_s": -27},
@@ -29,8 +30,8 @@ SPECS = {
     "AUDJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 8.406,  "swap_s": -13.486},
     "CADJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 2.574,  "swap_s": -6.446},
     "CHFJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017, "swap_l": -10.637, "swap_s": 4.401},
-    "USTEC":  {"punto": 0.01,  "suelo": 1.00,  "slippage": 0.50},    
-    "DE40":   {"punto": 0.01,  "suelo": 1.20,  "slippage": 0.50},   
+    "USTEC":  {"punto": 0.01,  "suelo": 1.00,  "slippage": 0.50},     
+    "DE40":   {"punto": 0.01,  "suelo": 1.20,  "slippage": 0.50},     
 }
 
 
