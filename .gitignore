@@ -1,4 +1,3 @@
-
 # Entorno virtual de Python
 .venv/
 venv/
@@ -7,26 +6,22 @@ env/
 # Archivos temporales de Python
 __pycache__/
 *.py[cod]
+.ipynb_checkpoints/
 
 # Variables de entorno
 .env
 
-#ocultamos los datos
-data/
+# Datos (se generan en local, ver data/README.md)
+data/*
+!data/README.md
+
+# EAs de MetaTrader (privados)
+mql5/
 
 # Configuración de editores
 .vscode/
 .idea/
 
 # Archivos del sistema
-.DS_Store# EAs de MetaTrader (privados)
-mql5/
+.DS_Store
 Thumbs.db
-
-# Datos (se generan en local, ver data/README.md)
-
-data/*
-!data/README.md
-
-# EAs de MetaTrader (privados)
-mql5/

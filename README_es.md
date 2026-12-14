@@ -1,0 +1,161 @@
+# 📊 Quant Research · Construyendo una cartera de trading multiestrategia que sobreviva a los tests
+
+*[Read in English](README.md)*
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logo=numpy&logoColor=white)
+![SciPy](https://img.shields.io/badge/SciPy-estadística-8CAAE6?style=flat&logo=scipy&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-notebooks-F37626?style=flat&logo=jupyter&logoColor=white)
+![MetaTrader 5](https://img.shields.io/badge/MetaTrader_5-datos_y_ejecución-1E88E5?style=flat)
+![Status](https://img.shields.io/badge/estado-investigación-yellow?style=flat)
+
+*Un entorno de investigación para replicar, poner a prueba y validar en Python las estrategias de una cartera para prop firm (FTMO) antes de que lleguen a una cuenta real.*
+
+Cada estrategia se reconstruye vela a vela con datos M5, **costes y swaps realistas**, y tiene que superar **controles de entrada al azar** y **tests de permutación (MCPT)** en el periodo de desarrollo, y aguantar en un **periodo de validación que no se toca**. Cada variante probada queda registrada, así que se sabe cuántos tests se han hecho y el umbral de significación se corrige en consecuencia.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
+  <img src="docs/cartera_edge_light.png" alt="Cartera_10_FTMO: equity acumulada y drawdown, backtest MT5">
+</picture>
+
+**Cartera completa:** 6 estrategias propias · riesgo base 0,60 % por operación · sin interés compuesto · backtest MT5 (OHLC 1 min).
+
+<img src="docs/cartera_metricas_dark.png" alt="Cartera_10_FTMO: rentabilidad mensual, total por año y métricas por estrategia">
+
+---
+
+## 📊 Datos y modelo de costes
+
+| | |
+|---|---|
+| **Fuente** | Exportaciones de MetaTrader 5 (hora del servidor del bróker, NY+7) |
+| **Timeframe** | Velas M5 |
+| **Mercados** | XAUUSD, XAGUSD, USDJPY y cruces del yen, BTCUSD, US500, USTEC, DE40 |
+| **Desarrollo / Validación** | 2020–2023 / 2024–2026 (la validación nunca se usa para ajustar) |
+| **Costes** | Spread con un mínimo realista (el export lo subestima) + slippage + comisión, por símbolo |
+| **Swaps** | Swap por noche con el día de swap triple (miércoles; viernes en cripto) |
+| **Unidad de resultado** | **R** (beneficio ÷ distancia al stop inicial), para comparar mercados y años |
+
+## 🔬 Metodología
+
+1. **Réplica fiel** — cada estrategia se programa en Python con las reglas exactas de su EA de MT5, en un formato de operaciones común a todas.
+2. **Simulación conservadora** — si en la misma vela se tocan SL y TP, cuenta el SL. Las órdenes stop entran al peor precio entre el nivel y la apertura.
+3. **Controles al azar** — mismas salidas y filtros, pero entradas o dirección al azar. La estrategia tiene que superar lo que gana la suerte, no el cero.
+4. **Test de permutación (MCPT)** — la estrategia completa se ejecuta en mercados falsos creados barajando las velas (por hora del día en las intradía), que conservan la volatilidad pero destruyen cualquier patrón real.
+5. **Intervalo de confianza por bootstrap** de la esperanza en R.
+6. **Registro de pruebas** — cada variante se guarda en `informes/registro_pruebas.csv`; la t exigida crece con el número de pruebas (Bonferroni).
+7. **Validación una sola vez** — el periodo 2024–2026 solo sirve para confirmar, nunca para elegir parámetros.
+
+```mermaid
+flowchart LR
+    A[Export MT5<br/>CSV M5] --> B[core/datos.py<br/>validación + costes]
+    B --> C[estrategias/*.py<br/>réplica vela a vela]
+    C --> D{Desarrollo 2020–23<br/>¿supera el control al azar<br/>y el MCPT?}
+    D -- no --> X[❌ Descartada]
+    D -- sí --> E[Validación 2024–26<br/>una sola vez]
+    E --> F[Strategy Tester MT5<br/>ticks reales]
+    F --> G[Cuenta demo]
+```
+
+## 📈 Resultados
+
+### Estrategias (periodo de desarrollo 2020–2023)
+
+| Estrategia | Mercado | Ops | E[R] | t | p azar | p MCPT | Veredicto |
+|---|---|---|---|---|---|---|---|
+| **Ruptura Donchian** (solo compras, filtro ADX) | XAUUSD | 310 | +0,168 | 2,22 | 0,33 | 0,01 | ⚠️ Pasa el MCPT, no el control al azar |
+| **Gotobi** (días de fixing de Tokio) | USDJPY | 280 | +0,066 | 3,74 | 0,003 ¹ | — | ✅ Fuerte y estable |
+| **Range Breakout** (rango 03:00–06:00, OCO) | USDJPY | 970 | +0,112 | 2,05 | 0,01 | 0,01 | ✅ Pasa los dos controles |
+| **Overnight Bias ORB** | USTEC | 543 | +0,206 | 3,26 | 0,059 | 0,01 | ⚠️ En el límite del control al azar |
+| **Williams volatility breakout** | BTCUSD | 725 | +0,068 | 2,07 | 0,024 | 0,038 | ✅ Ventaja pequeña pero real |
+| **Williams volatility breakout** | USTEC | 780 | +0,034 | 1,37 | 0,073 | 0,115 | ⚠️ No pasa los controles, en vigilancia |
+
+¹ Control de Gotobi: la misma estrategia en el mismo número de días hábiles al azar.
+
+### Cartera Donchian (oro + JPY + BTC, mismo riesgo por estrategia)
+
+| | R total | DD máx (R) | R/DD | Sharpe anual | Meses positivos | Años positivos | R desarrollo | R validación |
+|---|---|---|---|---|---|---|---|---|
+| Donchian oro | 89,0 | 26,7 | 3,3 | 1,14 | 52 % | 5/7 | 26,0 | 63,0 |
+| Donchian JPY | 109,5 | 18,9 | 5,8 | 1,05 | 62 % | 6/7 | 80,3 | 29,2 |
+| Donchian BTC | 58,6 | 30,2 | 1,9 | 0,53 | 57 % | 6/7 | 50,3 | 8,4 |
+| **Cartera** | **257,2** | **21,3** | **12,1** | **1,44** | **65 %** | **7/7** | **156,6** | **100,6** |
+
+La correlación diaria entre los tres componentes es ≤ 0,07, por eso el drawdown de la cartera (21 R) es menor que el del oro o el BTC por separado.
+
+![Cartera Donchian: equity, drawdown, R por año y correlación diaria (gris = validación)](informes/cartera_donchian.png)
+
+## 🧠 Conclusiones
+
+1. **La diversificación hace el trabajo.** Ninguna de las tres Donchian es excepcional por sí sola; juntas llegan a R/DD 12 con todos los años en positivo.
+2. **La optimización casi nunca sobrevive a la validación.** Se han probado decenas de variantes por estrategia (TP, break-even, trailing, franjas horarias, filtros de tendencia y volatilidad); casi ninguna mejora las reglas originales fuera de muestra.
+3. **Los controles cambian las conclusiones.** Donchian oro, Williams en USTEC y Overnight Bias tienen buena curva de equity, pero no superan con claridad sus controles al azar.
+4. **Los costes deciden en las ventajas pequeñas.** Williams en BTC pierde unos dos tercios de su ventaja si el spread se duplica.
+
+## 🚀 Inicio rápido
+
+```bash
+git clone https://github.com/K4iserDev/Quant_Research.git
+cd Quant_Research
+
+python -m venv .venv
+.venv\Scripts\Activate.ps1          # Windows PowerShell
+# source .venv/bin/activate         # macOS / Linux
+
+pip install -r requirements.txt
+```
+
+Los datos de mercado no se incluyen (ver [`data/README.md`](data/README.md)). Exporta velas M5 desde MetaTrader 5 a `data/raw/` y después:
+
+```bash
+python -m core.datos                  # valida los CSV, aplica costes y genera data/*.parquet
+python -m estrategias.donchian_oro    # ejecuta una estrategia e imprime su resumen
+```
+
+Los informes y la investigación están en `notebooks/`.
+
+## 🗂️ Estructura del proyecto
+
+```
+Quant_Research/
+├── core/
+│   ├── datos.py          # carga de CSV de MT5, control de calidad y modelo de costes por símbolo
+│   ├── motor.py          # formato común de operaciones, ADX, swaps y métricas
+│   ├── stats.py          # control al azar, permutación de velas, MCPT e IC por bootstrap
+│   ├── lab.py            # registro de pruebas y umbral de Bonferroni
+│   └── graficos.py       # gráficos estándar de los informes
+├── estrategias/          # un fichero por estrategia (simulación vela a vela)
+├── herramientas/         # conversor Dukascopy → MT5 (símbolos personalizados)
+├── notebooks/
+│   ├── investigacion_*.ipynb   # investigación: variantes y controles
+│   └── informe_*.ipynb         # informe final de cada estrategia
+├── informes/             # gráficos y registro de pruebas
+├── data/                 # datos de mercado (ignorados por git, ver data/README.md)
+└── requirements.txt
+```
+
+## 🧠 Decisiones de diseño
+
+- **Resultados en R, no en dinero.** La volatilidad ha cambiado mucho entre 2020 y 2026; la R permite comparar mercados, años y estrategias.
+- **Peor caso dentro de la vela.** Con velas M5 no se sabe qué se tocó antes, el máximo o el mínimo, así que la simulación asume siempre lo desfavorable.
+- **Un único formato de operaciones.** Las métricas, gráficos, controles y la cartera funcionan con cualquier estrategia sin código extra.
+- **Permutaciones por hora en las estrategias intradía.** Un barajado normal destruye el perfil de volatilidad del día y hace el test demasiado fácil de pasar.
+
+## ⚠️ Limitaciones conocidas
+
+- Velas M5, no ticks: la ejecución dentro de la vela es aproximada (por eso cada estrategia se vuelve a probar en MT5 con ticks reales).
+- Los costes se modelan a partir del export de un solo bróker; otros brókers pueden diferir.
+- Una única fuente de datos: falta un holdout independiente (Dukascopy).
+- Los Expert Advisors de MQL5 están en un repositorio privado.
+
+## 🛣️ Hoja de ruta
+
+- [ ] Holdout independiente con datos de Dukascopy
+- [ ] Mismo formato de salida y controles en todas las estrategias
+- [ ] Comparación con MT5 y ticks reales para todas las estrategias
+- [ ] Reconstruir en Python la cartera completa de 9 estrategias con los mismos controles
+
+---
+
+**Autor:** Asier Martin · [GitHub](https://github.com/K4iserDev) · [LinkedIn](https://www.linkedin.com/in/asier-martin01)

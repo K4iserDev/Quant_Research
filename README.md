@@ -1,21 +1,162 @@
-# Cartera FTMO — investigación y validación
 
-| Estrategia | Archivo | Fase | Estado |
-|---|---|---|---|
-| Donchian oro | estrategias/donchian_cartera.py · mql5/Donchian_Cartera.mq5 | 5 | ✅ validada |
-| Donchian JPY | ídem (ventas 0,5) | 5 | ✅ validada |
-| Donchian BTC | ídem (sin finde) | 5 | ⚠️ débil, peso por decidir |
-| Range Breakout JPY | estrategias/range_breakout_jpy.py | 4 | ⏳ falta MT5 con ticks reales |
-| S2 USTEC · Gotobi · ORB DAX · Williams · S/R petróleo | — | — | pendientes |
+# 📊 Quant Research · Building a multi-strategy trading portfolio that survives the tests
 
-Flujo: Python (fases 3-4) → Strategy Tester con ticks reales → comparación → demo.# Cartera FTMO — investigación y validación
+*[Leer en español](README_es.md)*
 
-| Estrategia | Archivo | Fase | Estado |
-|---|---|---|---|
-| Donchian oro | estrategias/donchian_cartera.py · mql5/Donchian_Cartera.mq5 | 5 | ✅ validada |
-| Donchian JPY | ídem (ventas 0,5) | 5 | ✅ validada |
-| Donchian BTC | ídem (sin finde) | 5 | ⚠️ débil, peso por decidir |
-| Range Breakout JPY | estrategias/range_breakout_jpy.py | 4 | ⏳ falta MT5 con ticks reales |
-| S2 USTEC · Gotobi · ORB DAX · Williams · S/R petróleo | — | — | pendientes |
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logo=numpy&logoColor=white)
+![SciPy](https://img.shields.io/badge/SciPy-statistics-8CAAE6?style=flat&logo=scipy&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-notebooks-F37626?style=flat&logo=jupyter&logoColor=white)
+![MetaTrader 5](https://img.shields.io/badge/MetaTrader_5-data_%26_execution-1E88E5?style=flat)
+![Status](https://img.shields.io/badge/status-research-yellow?style=flat)
 
-Flujo: Python (fases 3-4) → Strategy Tester con ticks reales → comparación → demo.
+*A research framework to replicate, stress-test and validate the strategies of a prop-firm (FTMO) portfolio in Python, before they ever touch a live account.*
+
+Each strategy is rebuilt bar by bar from M5 data with **realistic costs and swaps**, then has to beat **random-entry controls** and **permutation tests (MCPT)** on a development period, and hold up on an **untouched validation period**. Every variant tried is logged, so the number of tests is known and the significance threshold is corrected for it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
+  <img src="docs/cartera_edge_light.png" alt="Cartera_10_FTMO: cumulative equity and drawdown, MT5 backtest">
+</picture>
+
+**Full portfolio:** 6 own strategies · base risk 0.60 % per trade · no compounding · MT5 backtest (1-min OHLC).
+
+<img src="docs/cartera_metricas_dark.png" alt="Cartera_10_FTMO: monthly returns heatmap, yearly totals and metrics per strategy">
+
+---
+
+## 📊 Data & cost model
+
+|                                    |                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Source**                   | MetaTrader 5 exports (broker server time, NY+7)                                                  |
+| **Timeframe**                | M5 candles                                                                                       |
+| **Markets**                  | XAUUSD, XAGUSD, USDJPY and JPY crosses, BTCUSD, US500, USTEC, DE40                               |
+| **Development / Validation** | 2020–2023 / 2024–2026 (validation never used for tuning)                                       |
+| **Costs**                    | Spread with a realistic floor (the export underestimates it) + slippage + commission, per symbol |
+| **Swaps**                    | Overnight swap per night with the triple-swap day (Wednesday, Friday for crypto)                 |
+| **Unit of result**           | **R** (profit ÷ initial stop distance), so markets and years are comparable               |
+
+## 🔬 Methodology
+
+1. **Faithful replica** — each strategy is coded in Python following the exact rules of its MT5 EA, in a common trade format shared by all strategies.
+2. **Conservative simulation** — if SL and TP are hit in the same candle, the SL counts. Stop orders fill at the worse of the level and the open.
+3. **Random controls** — same exits and filters, but random entries or random direction. The strategy has to beat what luck earns, not zero.
+4. **Permutation test (MCPT)** — the full strategy is re-run on fake markets built by shuffling candles (by hour of day for intraday strategies), which keeps volatility but destroys any real pattern.
+5. **Bootstrap confidence interval** of the expectancy in R.
+6. **Test log** — every variant is recorded in `informes/registro_pruebas.csv`; the required t-statistic grows with the number of tests (Bonferroni).
+7. **Validation once** — the 2024–2026 period is only used to confirm, never to choose parameters.
+
+```mermaid
+flowchart LR
+    A[MT5 export<br/>M5 CSV] --> B[core/datos.py<br/>validation + costs]
+    B --> C[estrategias/*.py<br/>bar-by-bar replica]
+    C --> D{Development 2020–23<br/>beats random control<br/>and MCPT?}
+    D -- no --> X[❌ Discarded]
+    D -- yes --> E[Validation 2024–26<br/>run once]
+    E --> F[MT5 Strategy Tester<br/>real ticks]
+    F --> G[Demo account]
+```
+
+## 📈 Results
+
+### Strategies (development period 2020–2023)
+
+| Strategy                                            | Market | Trades | E[R]   | t    | p random | p MCPT | Verdict                                  |
+| --------------------------------------------------- | ------ | ------ | ------ | ---- | -------- | ------ | ---------------------------------------- |
+| **Donchian breakout** (long only, ADX filter) | XAUUSD | 310    | +0.168 | 2.22 | 0.33     | 0.01   | ⚠️ Passes MCPT, not the random control |
+| **Gotobi** (Tokyo fixing days)                | USDJPY | 280    | +0.066 | 3.74 | 0.003 ¹ | —     | ✅ Strong and stable                     |
+| **Range Breakout** (03:00–06:00 range, OCO)  | USDJPY | 970    | +0.112 | 2.05 | 0.01     | 0.01   | ✅ Passes both controls                  |
+| **Overnight Bias ORB**                        | USTEC  | 543    | +0.206 | 3.26 | 0.059    | 0.01   | ⚠️ Borderline on random control        |
+| **Williams volatility breakout**              | BTCUSD | 725    | +0.068 | 2.07 | 0.024    | 0.038  | ✅ Small but real edge                   |
+| **Williams volatility breakout**              | USTEC  | 780    | +0.034 | 1.37 | 0.073    | 0.115  | ⚠️ Does not pass controls, under watch |
+
+¹ Gotobi control: the same strategy on the same number of random business days.
+
+### Donchian portfolio (gold + JPY + BTC, same risk per strategy)
+
+|                     | Total R         | Max DD (R)     | R/DD           | Annual Sharpe  | Positive months | Positive years | Development R   | Validation R    |
+| ------------------- | --------------- | -------------- | -------------- | -------------- | --------------- | -------------- | --------------- | --------------- |
+| Donchian gold       | 89.0            | 26.7           | 3.3            | 1.14           | 52 %            | 5/7            | 26.0            | 63.0            |
+| Donchian JPY        | 109.5           | 18.9           | 5.8            | 1.05           | 62 %            | 6/7            | 80.3            | 29.2            |
+| Donchian BTC        | 58.6            | 30.2           | 1.9            | 0.53           | 57 %            | 6/7            | 50.3            | 8.4             |
+| **Portfolio** | **257.2** | **21.3** | **12.1** | **1.44** | **65 %**  | **7/7**  | **156.6** | **100.6** |
+
+Daily correlation between the three components is ≤ 0.07, so the portfolio drawdown (21 R) is lower than that of gold or BTC alone.
+
+![Donchian portfolio: equity, drawdown, R per year and daily correlation (grey = validation)](informes/cartera_donchian.png)
+
+## 🧠 Conclusions
+
+1. **Diversification does the heavy lifting.** None of the three Donchian strategies is exceptional on its own; together they reach R/DD 12 with every year positive.
+2. **Optimisation rarely survives validation.** Dozens of variants per strategy (TP, break-even, trailing, time windows, trend and volatility filters) were tested; almost none improved the original rules out of sample.
+3. **Controls change conclusions.** Donchian gold, Williams on USTEC and Overnight Bias look good on the equity curve, but do not clearly beat their random controls.
+4. **Costs decide small edges.** Williams on BTC loses about two thirds of its edge if the spread doubles.
+
+## 🚀 Quick start
+
+```bash
+git clone https://github.com/K4iserDev/Quant_Research.git
+cd Quant_Research
+
+python -m venv .venv
+.venv\Scripts\Activate.ps1          # Windows PowerShell
+# source .venv/bin/activate         # macOS / Linux
+
+pip install -r requirements.txt
+```
+
+Market data is not included (see [`data/README.md`](data/README.md)). Export M5 candles from MetaTrader 5 into `data/raw/`, then:
+
+```bash
+python -m core.datos                  # validates the CSVs, applies costs and writes data/*.parquet
+python -m estrategias.donchian_oro    # runs a strategy and prints its summary
+```
+
+Reports and research are in `notebooks/`.
+
+## 🗂️ Project structure
+
+```
+Quant_Research/
+├── core/
+│   ├── datos.py          # MT5 CSV loader, data quality checks, cost model per symbol
+│   ├── motor.py          # common trade format, ADX, swaps, summary metrics
+│   ├── stats.py          # random-entry control, candle permutation, MCPT, bootstrap CI
+│   ├── lab.py            # test log and Bonferroni threshold
+│   └── graficos.py       # standard report charts
+├── estrategias/          # one file per strategy (bar-by-bar simulation)
+├── herramientas/         # Dukascopy → MT5 converter (custom symbols)
+├── notebooks/
+│   ├── investigacion_*.ipynb   # research: variants and controls
+│   └── informe_*.ipynb         # final report of each strategy
+├── informes/             # figures and test log
+├── data/                 # market data (git-ignored, see data/README.md)
+└── requirements.txt
+```
+
+## 🧠 Design decisions
+
+- **Results in R, not money.** Volatility changed a lot between 2020 and 2026; R makes markets, years and strategies comparable.
+- **Worst case inside the candle.** With M5 bars the order of high and low is unknown, so the simulation always assumes the unfavourable one.
+- **One trade format for every strategy.** Metrics, charts, controls and the portfolio work on any strategy without extra code.
+- **Hour-preserving permutations for intraday strategies.** A normal shuffle destroys the intraday volatility profile and makes the test too easy to pass.
+
+## ⚠️ Known limitations
+
+- M5 candles, not ticks: intrabar execution is approximated (that is why every strategy is re-tested in MT5 with real ticks).
+- Costs are modelled from one broker's export; other brokers may differ.
+- A single data source: an independent holdout (Dukascopy) is still pending.
+- The MQL5 Expert Advisors are kept in a private repository.
+
+## 🛣️ Roadmap
+
+- [ ] Independent holdout on Dukascopy data
+- [ ] Same output format and controls for every strategy
+- [ ] MT5 real-tick comparison for every strategy
+- [ ] Rebuild the full 9-strategy portfolio in Python with the same controls
+
+---
+
+**Author:** Asier Martin · [GitHub](https://github.com/K4iserDev) · [LinkedIn](https://www.linkedin.com/in/asier-martin01)

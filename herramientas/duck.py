@@ -4,7 +4,7 @@ con la hora del servidor FTMO/IC (NY+7: UTC+2 en invierno, UTC+3 con el horario 
 Uso:
     python herramientas/duka_a_mt5.py xauusd 0.01 [spread_fijo]
     (símbolo de Dukascopy en minúsculas, tamaño del punto del símbolo en MT5 y, opcional,
-     un spread fijo en puntos que sustituye al de Dukascopy, p. ej. para BTC 2017-19)!data/README.md
+     un spread fijo en puntos que sustituye al de Dukascopy, p. ej. para BTC 2017-19)
 Lee  data/raw/dukascopy/<sym>-m1-bid-*.csv y <sym>-m1-ask-*.csv
 Crea data/raw/dukascopy/<SYM>_DUKA_M1_mt5.csv  (pestaña Bars del símbolo personalizado -> Import Bars)
 Si no hay fichero ask, el spread queda a 0 y hay que fijarlo en la especificación del símbolo."""
