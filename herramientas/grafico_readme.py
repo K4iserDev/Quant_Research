@@ -29,7 +29,12 @@ anual = r.mean() * 252
 sharpe = r.mean() / r.std() * np.sqrt(252)
 mes = r.resample("ME").sum()
 años = r.groupby(r.index.year).sum()
-es = lambda x, d=1: f"{x:.{d}f}".replace(".", ",").replace("-", "−")
+
+
+def es(x, d=1):
+    """Número con coma decimal y signo menos tipográfico (formato español)."""
+    return f"{x:.{d}f}".replace(".", ",").replace("-", "−")
+
 stats = [
     (f"+{anual:.0f} %", "al año"),
     (es(sharpe), "Sharpe"),

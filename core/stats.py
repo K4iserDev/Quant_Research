@@ -5,8 +5,11 @@ import numpy as np
 
 def ic_bootstrap(R, n=5000, bloque=1, seed=0):
     """IC 95 % de la media de R remuestreando (por bloques si bloque > 1)."""
-    R = np.asarray(R); rng = np.random.default_rng(seed)
-    N = len(R); k = int(np.ceil(N / bloque)); medias = np.empty(n)
+    R = np.asarray(R)
+    rng = np.random.default_rng(seed)
+    N = len(R)
+    k = int(np.ceil(N / bloque))
+    medias = np.empty(n)
     for i in range(n):
         s = rng.integers(0, N - bloque + 1, k)                       # inicios de bloque
         idx = (s[:, None] + np.arange(bloque)).ravel()[:N]

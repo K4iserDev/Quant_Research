@@ -1,0 +1,15 @@
+[project]
+name = "quant-research"
+version = "0.1.0"
+description = "Research framework to replicate and validate the strategies of an FTMO portfolio"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = [
+    "E741",   # O, H, L, C: convención OHLC
+    "B905",   # zip() sin strict=: las series siempre tienen la misma longitud
+]

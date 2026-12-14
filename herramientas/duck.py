@@ -43,13 +43,14 @@ def main(sym: str, punto: float, spread_fijo=None):
         spread = pd.Series(int(spread_fijo), index=bid.index)
     vol = bid["volume"] if "volume" in bid else pd.Series(0, index=bid.index)
     tickvol = (vol * 1e4).round().clip(lower=1).astype("int64")       # Dukascopy da volumen en millones: proxy de ticks
-    bid = bid[(bid["high"] > bid["low"]) | (vol > 0)]                    # quita velas planas sin actividad (fines de semana)
+    bid = bid[(bid["high"] > bid["low"]) | (vol > 0)]                    # quita velas planas (fines de semana)
     t = a_servidor(bid.index)
     out = pd.DataFrame({"<DATE>": t.strftime("%Y.%m.%d"), "<TIME>": t.strftime("%H:%M:%S"),
                         "<OPEN>": bid["open"].values, "<HIGH>": bid["high"].values, "<LOW>": bid["low"].values,
                         "<CLOSE>": bid["close"].values, "<TICKVOL>": tickvol.reindex(bid.index).values,
                         "<VOL>": 0, "<SPREAD>": spread.reindex(bid.index).values})
-    destino = CARPETA / (f"{sym.upper()}_DUKA_M1_mt5.csv" if spread_fijo is None else f"{sym.upper()}_DUKA_SPR{int(spread_fijo)}_M1_mt5.csv")
+    sufijo = "DUKA" if spread_fijo is None else f"DUKA_SPR{int(spread_fijo)}"
+    destino = CARPETA / f"{sym.upper()}_{sufijo}_M1_mt5.csv"
     out.to_csv(destino, sep="\t", index=False)
     print(f"{destino.name}: {len(out):,} velas · {out['<DATE>'].iloc[0]} -> {out['<DATE>'].iloc[-1]} · "
           f"spread mediano {int(out['<SPREAD>'].median())} puntos")

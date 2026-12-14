@@ -53,7 +53,8 @@ def simular(df: pd.DataFrame, nombre="Overnight Bias USTEC", simbolo="USTEC", or
             arriba, abajo = H[i] >= orh, L[i] <= orl
             if sin_sesgo:
                 if arriba or abajo:
-                    lado = "compra" if (arriba and not abajo) or (arriba and abajo and abs(O[i] - orh) <= abs(O[i] - orl)) else "venta"
+                    mas_cerca_arriba = abs(O[i] - orh) <= abs(O[i] - orl)          # si rompe ambos, el más cercano
+                    lado = "compra" if (arriba and not abajo) or (arriba and abajo and mas_cerca_arriba) else "venta"
                     i_ent, ambos = i, arriba and abajo
                     break
             elif (arriba if lado == "compra" else abajo):

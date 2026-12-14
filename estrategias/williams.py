@@ -1,4 +1,5 @@
-"""Williams volatility breakout (réplica de Cartera_10_FTMO v2.23, bloque 8). BTCUSD y USTEC M5, hora del servidor (NY+7).
+"""Williams volatility breakout (réplica de Cartera_10_FTMO v2.23, bloque 8).
+BTCUSD y USTEC M5, hora del servidor (NY+7).
 Día de trading = de 01:00 a 23:50 servidor (como el EA). Apertura = open de la vela M5 de las 01:00.
 Rango de ayer = máximo - mínimo del día hábil anterior (01:00 -> 00:00); los fines de semana no cuentan ni se opera.
 Buy Stop en apertura + k·rango (SL en apertura - k·rango) y Sell Stop en apertura - k·rango (SL en apertura + k·rango).
@@ -41,9 +42,12 @@ def simular(df: pd.DataFrame, nombre="Williams", simbolo="BTCUSD", k=K, k_sl=Non
         for i in range(len(s)):
             arriba, abajo = H[i] >= up and "compra" in lados, L[i] <= dn and "venta" in lados
             if arriba and abajo:
-                lado = "compra" if abs(O[i] - up) <= abs(O[i] - dn) else "venta"; i_ent, ambos = i, True; break
+                lado = "compra" if abs(O[i] - up) <= abs(O[i] - dn) else "venta"
+                i_ent, ambos = i, True
+                break
             if arriba or abajo:
-                lado, i_ent = ("compra" if arriba else "venta"), i; break
+                lado, i_ent = ("compra" if arriba else "venta"), i
+                break
         if lado is None:
             continue
         ent = max(O[i_ent], up) if lado == "compra" else min(O[i_ent], dn)
@@ -53,7 +57,8 @@ def simular(df: pd.DataFrame, nombre="Williams", simbolo="BTCUSD", k=K, k_sl=Non
         riesgo = abs(ent - sl)
         if aleatorio is not None and aleatorio.random() < 0.5:
             lado = "venta" if lado == "compra" else "compra"
-            sl = ent + riesgo if lado == "venta" else ent - riesgo; ambos = False
+            sl = ent + riesgo if lado == "venta" else ent - riesgo
+            ambos = False
         sg = 1 if lado == "compra" else -1
         obj = ent + sg * tp * riesgo if tp else None
         p_sal, motivo, i_sal, mejor = C[-1], "cierre", len(s) - 1, ent
@@ -67,9 +72,11 @@ def simular(df: pd.DataFrame, nombre="Williams", simbolo="BTCUSD", k=K, k_sl=Non
                     nv = mejor - sg * trail[1] * riesgo
                     sl = max(sl, nv) if sg == 1 else min(sl, nv)
             if ((L[j] <= sl) if sg == 1 else (H[j] >= sl)) or (j == i_ent and ambos):
-                p_sal, motivo, i_sal = ((min(O[j], sl) if sg == 1 else max(O[j], sl)) if j > i_ent else sl), "SL", j; break
+                p_sal, motivo, i_sal = ((min(O[j], sl) if sg == 1 else max(O[j], sl)) if j > i_ent else sl), "SL", j
+                break
             if obj is not None and ((H[j] >= obj) if sg == 1 else (L[j] <= obj)):
-                p_sal, motivo, i_sal = ((max(O[j], obj) if sg == 1 else min(O[j], obj)) if j > i_ent else obj), "TP", j; break
+                p_sal, motivo, i_sal = ((max(O[j], obj) if sg == 1 else min(O[j], obj)) if j > i_ent else obj), "TP", j
+                break
         R_bruto = sg * (p_sal - ent) / riesgo
         coste_R = s["coste"].iloc[i_ent] / riesgo
         filas.append([nombre, simbolo, lado, s.index[i_ent], ent, sl, s.index[i_sal], p_sal,

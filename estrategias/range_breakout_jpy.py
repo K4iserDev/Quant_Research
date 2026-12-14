@@ -10,7 +10,7 @@ import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from core.datos import cargar
-from core.motor import COLUMNAS, resumen, atr_diario
+from core.motor import COLUMNAS, resumen, atr_diario, rango_verdadero
 
 RANGO_INI, RANGO_FIN, SALIDA = "03:00", "06:00", "20:55"
 MAX_RANGO_PCT = 0.6
@@ -49,8 +49,7 @@ def simular(df: pd.DataFrame, nombre="Range Breakout JPY", simbolo="USDJPY", ran
         atr_ayer = atr_diario(df, 14, metodo="wilder")                 # ATR(14) Wilder de AYER
     atr_m5 = None
     if max_compresion:
-        tr5 = pd.concat([df.high - df.low, (df.high - df.close.shift()).abs(), (df.low - df.close.shift()).abs()], axis=1).max(axis=1)
-        atr_m5 = tr5.rolling(48).mean()                                 # ATR M5 de las últimas 48 velas (4 h)
+        atr_m5 = rango_verdadero(df).rolling(48).mean()                 # ATR M5 de las últimas 48 velas (4 h)
     tf_alcista, tf_paso = None, None
     if mtf:
         tf_paso = pd.Timedelta(mtf[0])
@@ -96,12 +95,17 @@ def simular(df: pd.DataFrame, nombre="Range Breakout JPY", simbolo="USDJPY", ran
         lado, i_ent, ambos = None, None, False
         if retest:                                                     # variante: cierre fuera y vuelta al nivel
             for i in range(len(s) - 1):
-                d = "compra" if (C[i] > hi and "compra" in lados_dia) else ("venta" if (C[i] < lo and "venta" in lados_dia) else None)
+                if C[i] > hi and "compra" in lados_dia:
+                    d = "compra"
+                elif C[i] < lo and "venta" in lados_dia:
+                    d = "venta"
+                else:
+                    d = None
                 if d is None:
                     continue
                 for j in range(i + 1, len(s)):
                     if (L[j] <= lo) if d == "compra" else (H[j] >= hi):
-                        if (L[j] <= hi) if d == "compra" else (H[j] >= lo):     # vuelve al nivel y toca el SL en la misma vela
+                        if (L[j] <= hi) if d == "compra" else (H[j] >= lo):     # vuelve al nivel y toca el SL
                             lado, i_ent, ambos = d, j, True
                         break                                          # sin retest antes del SL: no opera
                     if (L[j] <= hi) if d == "compra" else (H[j] >= lo):

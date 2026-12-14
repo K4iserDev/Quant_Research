@@ -16,8 +16,10 @@ from core.datos import cargar
 from core.motor import COLUMNAS, resumen, velas_diarias
 
 PRESETS = {
-    "USDJPY": dict(ini="01:05", fin="06:40", limite="16:40", salida="18:20", sl="opuesto", sl_pct=None, max_cuerpo_pct=0.35, max_ayer_atr=None, max_ayer_pct=None),
-    "XAUUSD": dict(ini="02:20", fin="07:00", limite="12:20", salida="22:55", sl="pct", sl_pct=1.0, max_cuerpo_pct=0.62, max_ayer_atr=None, max_ayer_pct=None),
+    "USDJPY": dict(ini="01:05", fin="06:40", limite="16:40", salida="18:20", sl="opuesto", sl_pct=None,
+                   max_cuerpo_pct=0.35, max_ayer_atr=None, max_ayer_pct=None),
+    "XAUUSD": dict(ini="02:20", fin="07:00", limite="12:20", salida="22:55", sl="pct", sl_pct=1.0,
+                   max_cuerpo_pct=0.62, max_ayer_atr=None, max_ayer_pct=None),
 }
 
 
@@ -57,7 +59,9 @@ def simular(df: pd.DataFrame, nombre="Rango Asia", simbolo="USDJPY", aleatorio=N
             for j in range(i, lim):
                 up, dn = H[j] >= hi and "c" not in usados, L[j] <= lo and "v" not in usados
                 if up or dn:
-                    lado = "c" if (up and not dn) or (up and dn and abs(O[j] - hi) <= abs(O[j] - lo)) else "v"; i = j; break
+                    lado = "c" if (up and not dn) or (up and dn and abs(O[j] - hi) <= abs(O[j] - lo)) else "v"
+                    i = j
+                    break
             if lado is None:
                 break
             usados.add(lado)
@@ -68,7 +72,8 @@ def simular(df: pd.DataFrame, nombre="Rango Asia", simbolo="USDJPY", aleatorio=N
             dist = (hi - lo) if p["sl"] == "opuesto" else ent * p["sl_pct"] / 100
             if p["sl"] == "opuesto":
                 sl = lo if lado == "c" else hi
-                if aleatorio is not None: sl = ent - sg * abs(ent - sl)
+                if aleatorio is not None:
+                    sl = ent - sg * abs(ent - sl)
             else:
                 sl = ent - sg * dist
             riesgo = abs(ent - sl)
@@ -77,9 +82,12 @@ def simular(df: pd.DataFrame, nombre="Rango Asia", simbolo="USDJPY", aleatorio=N
             ps, mot, k = C[-1], "cierre", len(s) - 1
             for j in range(i, len(s)):
                 if (L[j] <= sl) if sg == 1 else (H[j] >= sl):
-                    ps, mot, k = (min(O[j], sl) if sg == 1 else max(O[j], sl)) if j > i else sl, "SL", j; break
-            rb = sg * (ps - ent) / riesgo; cr = s.coste.iloc[i] / riesgo
-            filas.append([nombre, simbolo, "compra" if sg == 1 else "venta", idx[i], ent, sl, idx[k], ps, riesgo, rb, cr, rb - cr, mot])
+                    ps, mot, k = (min(O[j], sl) if sg == 1 else max(O[j], sl)) if j > i else sl, "SL", j
+                    break
+            rb = sg * (ps - ent) / riesgo
+            cr = s.coste.iloc[i] / riesgo
+            filas.append([nombre, simbolo, "compra" if sg == 1 else "venta", idx[i], ent, sl, idx[k], ps,
+                          riesgo, rb, cr, rb - cr, mot])
             if mot != "SL":
                 break
             i = k + 1

@@ -13,7 +13,8 @@ from estrategias.donchian_oro import señales, simular
 
 CARTERA = {
     "Donchian oro": {"simbolo": "XAUUSD", "adx_min": 20, "tp": None, "lados": {"compra": 1.0}, "sin_finde": False},
-    "Donchian JPY": {"simbolo": "USDJPY", "adx_min": 0,  "tp": None, "lados": {"compra": 1.0, "venta": 0.5}, "sin_finde": False},
+    "Donchian JPY": {"simbolo": "USDJPY", "adx_min": 0,  "tp": None, "lados": {"compra": 1.0, "venta": 0.5},
+                     "sin_finde": False},
     "Donchian BTC": {"simbolo": "BTCUSD", "adx_min": 0,  "tp": None, "lados": {"compra": 1.0}, "sin_finde": True},
 }
 
@@ -27,7 +28,9 @@ def operaciones(nombre: str, **cambios) -> pd.DataFrame:
     if cfg.get("sin_finde"):                                             # no abre operaciones sábado ni domingo
         finde = sen.index.weekday >= 5
         for col in ("nivel", "nivel_v"):
-            v = sen[col].values.copy(); v[finde] = np.nan; sen[col] = v
+            v = sen[col].values.copy()
+            v[finde] = np.nan
+            sen[col] = v
     partes = []
     for lado, peso in cfg["lados"].items():
         t = simular(sen, nombre=nombre, simbolo=sym, lado=lado, tp=cfg["tp"])
@@ -46,8 +49,10 @@ def cartera_diaria(**cambios_por_estrategia) -> pd.DataFrame:
 
 def metricas(s: pd.Series) -> dict:
     """Métricas de una serie diaria de R."""
-    eq = s.cumsum(); dd = (eq.cummax() - eq).max()
-    m = s.resample("ME").sum(); y = s.groupby(s.index.year).sum()
+    eq = s.cumsum()
+    dd = (eq.cummax() - eq).max()
+    m = s.resample("ME").sum()
+    y = s.groupby(s.index.year).sum()
     return {"total_R": round(s.sum(), 1), "max_DD_R": round(dd, 1), "R/DD": round(s.sum() / dd, 1),
             "Sharpe_anual": round(s.mean() / s.std() * np.sqrt(252), 2),
             "meses_pos_%": round((m > 0).mean() * 100), "años_pos": f"{(y > 0).sum()}/{len(y)}",

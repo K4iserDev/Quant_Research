@@ -33,7 +33,10 @@ def adx(d: pd.DataFrame, n: int = 14) -> pd.Series:
     pdm = np.where((up > dn) & (up > 0), up, 0.0)                     # +DM
     ndm = np.where((dn > up) & (dn > 0), dn, 0.0)                     # -DM
     tr = rango_verdadero(d)
-    w = lambda x: pd.Series(x, index=d.index).ewm(alpha=1 / n, adjust=False).mean()   # suavizado Wilder
+
+    def w(x):                                                           # suavizado Wilder
+        return pd.Series(x, index=d.index).ewm(alpha=1 / n, adjust=False).mean()
+
     atr = w(tr)
     pdi, ndi = 100 * w(pdm) / atr, 100 * w(ndm) / atr
     dx = 100 * (pdi - ndi).abs() / (pdi + ndi)

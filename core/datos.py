@@ -25,12 +25,18 @@ SPECS = {
                "swap_l": -30, "swap_s": -30, "swap_tipo": "pct", "swap_triple": 4},
     "XAGUSD": {"punto": 0.001, "suelo": 0.02,  "slippage": 0.005},
     "US500":  {"punto": 0.01,  "suelo": 0.50,  "slippage": 0.10},
-    "USDJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 2.02,   "swap_s": -19.15},
-    "GBPJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017, "swap_l": None,   "swap_s": None},
-    "EURJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 4.122,  "swap_s": -9.933},
-    "AUDJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 8.406,  "swap_s": -13.486},
-    "CADJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017, "swap_l": 2.574,  "swap_s": -6.446},
-    "CHFJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017, "swap_l": -10.637, "swap_s": 4.401},
+    "USDJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017,
+               "swap_l": 2.02, "swap_s": -19.15},
+    "GBPJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017,
+               "swap_l": None, "swap_s": None},
+    "EURJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017,
+               "swap_l": 4.122, "swap_s": -9.933},
+    "AUDJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017,
+               "swap_l": 8.406, "swap_s": -13.486},
+    "CADJPY": {"punto": 0.001, "suelo": 0.005, "slippage": 0.003, "comision": 0.017,
+               "swap_l": 2.574, "swap_s": -6.446},
+    "CHFJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017,
+               "swap_l": -10.637, "swap_s": 4.401},
     "USTEC":  {"punto": 0.01,  "suelo": 1.00,  "slippage": 0.50},   # Nasdaq (FTMO: US100.cash)
     "DE40":   {"punto": 0.01,  "suelo": 1.20,  "slippage": 0.50},   # DAX (FTMO: GER40.cash)
 }
@@ -70,7 +76,8 @@ def aplicar_costes(df: pd.DataFrame, simbolo: str) -> pd.DataFrame:
     s = SPECS[simbolo]
     df = df.copy()
     df["spread"] = (df["spread_pts"] * s["punto"]).clip(lower=s["suelo"])   # spread real >= suelo
-    df["coste"] = (df["spread"] + s["slippage"] + s.get("comision", 0.0)   + df["close"] * s.get("comision_pct", 0.0) / 100)   # comisión en % del precio (cripto)
+    df["coste"] = (df["spread"] + s["slippage"] + s.get("comision", 0.0)
+                   + df["close"] * s.get("comision_pct", 0.0) / 100)               # comisión en % del precio (cripto)
     return df
 
 
@@ -93,7 +100,9 @@ if __name__ == "__main__":
     for csv in sorted(RAW.glob("*_M5_*.csv")):                         # todos los exports de MT5 en data/raw
         simbolo = csv.name.split("_")[0]
         if simbolo not in SPECS:
-            print(f"{simbolo}: sin especificaciones en SPECS, se omite"); continue
+            print(f"{simbolo}: sin especificaciones en SPECS, se omite")
+            continue
         df, inf = preparar(simbolo, "M5", csv)
         print(f"{simbolo:7s} {inf['inicio']:%Y-%m-%d} → {inf['fin']:%Y-%m-%d} | velas {inf['velas']} | "
-              f"duplicados {inf['duplicados']} | spread 0: {inf['spread_cero_%']} % | coste medio {df['coste'].mean():.4f}")
+              f"duplicados {inf['duplicados']} | spread 0: {inf['spread_cero_%']} % | "
+              f"coste medio {df['coste'].mean():.4f}")

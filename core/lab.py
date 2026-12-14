@@ -42,7 +42,8 @@ def _ya_registrada(fila: pd.Series) -> bool:
         return False
     cols = [c for c in fila.index if c != "fecha"]
     previas = pd.read_csv(REGISTRO, dtype=str)[cols]
-    nueva = pd.read_csv(io.StringIO(pd.DataFrame([fila])[cols].to_csv(index=False)), dtype=str)   # mismo formato que el CSV
+    csv = pd.DataFrame([fila])[cols].to_csv(index=False)
+    nueva = pd.read_csv(io.StringIO(csv), dtype=str)                    # mismo formato que el CSV
     return bool((previas == nueva.iloc[0]).all(axis=1).any())
 
 

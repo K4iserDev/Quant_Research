@@ -67,7 +67,8 @@ def simular(df: pd.DataFrame, nombre="Gotobi JPY", simbolo="USDJPY", dias=None, 
     fecha_tk = pd.Series(tk.normalize(), index=df.index)
     habiles = pd.DatetimeIndex(sorted(set(fecha_tk[fecha_tk.dt.weekday < 5])))
     if festivos:
-        habiles = habiles.difference(pd.DatetimeIndex(sorted(festivos_japon(range(habiles[0].year, habiles[-1].year + 1)))))
+        fest = festivos_japon(range(habiles[0].year, habiles[-1].year + 1))
+        habiles = habiles.difference(pd.DatetimeIndex(sorted(fest)))
     tipos = dias_gotobi(df.index[0], df.index[-1], festivos)
     if dias is None:
         dias = tipos.index.intersection(habiles)
@@ -91,7 +92,9 @@ def simular(df: pd.DataFrame, nombre="Gotobi JPY", simbolo="USDJPY", dias=None, 
         a = atr.get(df.index[i0].normalize())
         if a is None or pd.isna(a) or a <= 0:
             continue
-        ent = O[i0]; sl = ent - sl_atr * a; riesgo = ent - sl
+        ent = O[i0]
+        sl = ent - sl_atr * a
+        riesgo = ent - sl
         p_sal, motivo, j_sal = O[i1], "cierre", i1                             # sale a la apertura de la vela 09:55
         sl0, mejor = sl, ent
         for j in range(i0, i1):
@@ -102,7 +105,8 @@ def simular(df: pd.DataFrame, nombre="Gotobi JPY", simbolo="USDJPY", dias=None, 
                 p_sal, motivo, j_sal = (max(O[j], ent + tp * riesgo) if j > i0 else ent + tp * riesgo), "TP", j
                 break
             if be or trail:                                                    # BE / trailing con la vela cerrada
-                mejor = max(mejor, H[j]); g = (mejor - ent) / riesgo
+                mejor = max(mejor, H[j])
+                g = (mejor - ent) / riesgo
                 if be and g >= be:
                     sl = max(sl, ent)
                 if trail and g >= trail[0]:
