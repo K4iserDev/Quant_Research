@@ -1,4 +1,5 @@
 """Laboratorio de exploración: probar variantes rápido y registrar cada prueba (cuenta M)."""
+import io
 from datetime import datetime
 from pathlib import Path
 import numpy as np
@@ -29,14 +30,27 @@ def probar(ops: pd.DataFrame, linea: str, variante: str, guardar: bool = True) -
         "max_DD_R": round((R.cumsum().cummax() - R.cumsum()).max(), 1),
         "años_pos": f"{(años > 0).sum()}/{len(años)}",
     })
-    if guardar:
+    if guardar and not _ya_registrada(fila):                          # re-ejecutar una celda no suma pruebas
         REGISTRO.parent.mkdir(exist_ok=True)
         pd.DataFrame([fila]).to_csv(REGISTRO, mode="a", header=not REGISTRO.exists(), index=False)
     return fila
 
 
+def _ya_registrada(fila: pd.Series) -> bool:
+    """True si el registro ya tiene una fila con el mismo resultado (todo igual salvo la fecha)."""
+    if not REGISTRO.exists():
+        return False
+    cols = [c for c in fila.index if c != "fecha"]
+    previas = pd.read_csv(REGISTRO, dtype=str)[cols]
+    nueva = pd.read_csv(io.StringIO(pd.DataFrame([fila])[cols].to_csv(index=False)), dtype=str)   # mismo formato que el CSV
+    return bool((previas == nueva.iloc[0]).all(axis=1).any())
+
+
 def registro(linea: str = None) -> pd.DataFrame:
     """Tabla de todas las pruebas (o de una línea), con M acumulado."""
+    if not REGISTRO.exists():
+        print("M = 0 pruebas (registro vacío)")
+        return pd.DataFrame()
     df = pd.read_csv(REGISTRO)
     if linea:
         df = df[df["linea"] == linea]
