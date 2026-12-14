@@ -25,6 +25,28 @@ Cada estrategia se reconstruye vela a vela con datos M5, **costes y swaps realis
 
 ---
 
+## 🎲 Montecarlo · FTMO Challenge
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_montecarlo_dark.png">
+  <img src="docs/cartera_montecarlo_light.png" alt="Simulación de Montecarlo: abanico a un año, drawdown máximo y probabilidad de aprobar FTMO según el riesgo">
+</picture>
+
+La serie diaria de la cartera completa se remuestrea por bloques de 20 días (conservando las rachas perdedoras y la volatilidad agrupada) para generar **10.000 trayectorias posibles**.
+
+| Con el riesgo actual (0,60 % por operación) | |
+|---|---|
+| Aprueba las dos fases del FTMO Challenge 2-Step (+10 % y luego +5 %, sin tocar −5 % diario ni −10 % total) | **98 %** |
+| Mediana de tiempo para aprobar las dos fases | **139 días de trading** |
+| Rentabilidad mediana a un año · años positivos | **+25 %** · **98 %** |
+| Drawdown máximo mediano en un año · 5 % peor | **−6,3 %** · **−10,9 %** |
+
+Más riesgo aprueba antes pero falla más: con 1,20 % por operación la mediana baja a 60 días y la probabilidad de aprobar al 84 %.
+
+*Limitaciones: la simulación solo puede ser tan buena como el backtest que remuestrea, y no tiene en cuenta que las estrategias pierdan ventaja con el tiempo. Usa cierres diarios, así que no ve las caídas intradía que se recuperan antes del cierre: la probabilidad real de tocar el límite diario es algo mayor.*
+
+---
+
 ## 📊 Datos y modelo de costes
 
 | | |
@@ -126,7 +148,7 @@ Quant_Research/
 │   ├── lab.py            # registro de pruebas y umbral de Bonferroni
 │   └── graficos.py       # gráficos estándar de los informes
 ├── estrategias/          # un fichero por estrategia (simulación vela a vela)
-├── herramientas/         # conversor Dukascopy → MT5 (símbolos personalizados)
+├── herramientas/         # conversor Dukascopy → MT5 y gráficos del README (equity, métricas, Montecarlo)
 ├── notebooks/
 │   ├── investigacion_*.ipynb   # investigación: variantes y controles
 │   └── informe_*.ipynb         # informe final de cada estrategia

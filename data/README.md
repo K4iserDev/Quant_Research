@@ -36,6 +36,7 @@ It validates every CSV (duplicates, gaps, zero spreads), applies the cost model 
 ```bash
 python herramientas/grafico_readme.py
 python herramientas/grafico_metricas.py
+python herramientas/grafico_montecarlo.py
 ```
 
 ## Expected structure

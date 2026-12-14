@@ -26,6 +26,28 @@ Each strategy is rebuilt bar by bar from M5 data with **realistic costs and swap
 
 ---
 
+## 🎲 Monte Carlo · FTMO Challenge
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_montecarlo_dark.png">
+  <img src="docs/cartera_montecarlo_light.png" alt="Monte Carlo simulation: one-year fan chart, max drawdown distribution and FTMO pass rate by risk">
+</picture>
+
+The full portfolio's daily returns are resampled in 20-day blocks (keeping losing streaks and volatility clusters) to build **10,000 possible paths**.
+
+| With the current risk (0.60 % per trade) | |
+|---|---|
+| Pass both phases of the FTMO Challenge 2-Step (+10 %, then +5 %, without breaching −5 % daily or −10 % total) | **98 %** |
+| Median time to pass both phases | **139 trading days** |
+| Median return after one year · positive years | **+25 %** · **98 %** |
+| Median max drawdown in one year · worst 5 % | **−6.3 %** · **−10.9 %** |
+
+More risk passes faster but fails more often: at 1.20 % per trade the median drops to 60 days and the pass rate to 84 %.
+
+*Caveats: the simulation can only be as good as the backtest it resamples, and it does not model strategies decaying over time. It uses daily closes, so intraday drops that recover before the close are not seen: the real chance of hitting the daily limit is somewhat higher.*
+
+---
+
 ## 📊 Data & cost model
 
 |                                    |                                                                                                  |
@@ -127,7 +149,7 @@ Quant_Research/
 │   ├── lab.py            # test log and Bonferroni threshold
 │   └── graficos.py       # standard report charts
 ├── estrategias/          # one file per strategy (bar-by-bar simulation)
-├── herramientas/         # Dukascopy → MT5 converter (custom symbols)
+├── herramientas/         # Dukascopy → MT5 converter and README charts (equity, metrics, Monte Carlo)
 ├── notebooks/
 │   ├── investigacion_*.ipynb   # research: variants and controls
 │   └── informe_*.ipynb         # final report of each strategy
