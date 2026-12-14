@@ -65,7 +65,7 @@ flowchart LR
 
 | Strategy                                            | Market | Trades | E[R]   | t    | p random | p MCPT | Verdict                                  |
 | --------------------------------------------------- | ------ | ------ | ------ | ---- | -------- | ------ | ---------------------------------------- |
-| **Donchian breakout** (long only, ADX filter) | XAUUSD | 310    | +0.168 | 2.22 | 0.33     | 0.01   | ⚠️ Passes MCPT, not the random control |
+| **Donchian breakout** (long only, ADX filter) | XAUUSD | 310    | +0.166 | 2.19 | 0.43     | 0.01   | ⚠️ Passes MCPT, not the random control |
 | **Gotobi** (Tokyo fixing days)                | USDJPY | 280    | +0.066 | 3.74 | 0.003 ¹ | —     | ✅ Strong and stable                     |
 | **Range Breakout** (03:00–06:00 range, OCO)  | USDJPY | 970    | +0.112 | 2.05 | 0.01     | 0.01   | ✅ Passes both controls                  |
 | **Overnight Bias ORB**                        | USTEC  | 543    | +0.206 | 3.26 | 0.059    | 0.01   | ⚠️ Borderline on random control        |
