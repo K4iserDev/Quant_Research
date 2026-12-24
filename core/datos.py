@@ -9,6 +9,7 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parents[1]
 RAW = RAIZ / "data" / "raw"
 LIMPIO = RAIZ / "data"
+ALIAS = {"US100.cash": "USTEC", "GER40.cash": "DE40"}                # nombres de FTMO que no coinciden con los de SPECS
 CORTE_VALIDACION = "2024-01-01"                     # desarrollo: antes · validación: desde esta fecha
 
 # Especificaciones por símbolo (precios en la divisa del símbolo)
@@ -37,6 +38,8 @@ SPECS = {
                "swap_l": 2.574, "swap_s": -6.446},
     "CHFJPY": {"punto": 0.001, "suelo": 0.008, "slippage": 0.004, "comision": 0.017,
                "swap_l": -10.637, "swap_s": 4.401},
+    "EURUSD": {"punto": 0.00001, "suelo": 0.00005, "slippage": 0.00002, "comision": 0.00006},
+    "GBPUSD": {"punto": 0.00001, "suelo": 0.00005, "slippage": 0.00002, "comision": 0.00006},
     "USTEC":  {"punto": 0.01,  "suelo": 1.00,  "slippage": 0.50},   # Nasdaq (FTMO: US100.cash)
     "DE40":   {"punto": 0.01,  "suelo": 1.20,  "slippage": 0.50},   # DAX (FTMO: GER40.cash)
     "USOIL":  {"punto": 0.001, "suelo": 0.03,  "slippage": 0.0},    # petróleo WTI (FTMO: USOIL.cash)
@@ -100,7 +103,7 @@ def cargar(simbolo: str, tf: str) -> pd.DataFrame:
 if __name__ == "__main__":
     for csv in sorted([*RAW.glob("*_M5_*.csv"), *RAW.glob("*_M1_*.csv")]):   # todos los exports de MT5 en data/raw
         simbolo, tf = csv.name.split("_")[:2]
-        simbolo = simbolo.removesuffix(".cash")
+        simbolo = ALIAS.get(simbolo, simbolo.removesuffix(".cash"))
         if simbolo not in SPECS:
             print(f"{simbolo}: sin especificaciones en SPECS, se omite")
             continue

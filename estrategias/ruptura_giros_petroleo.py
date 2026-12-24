@@ -9,7 +9,7 @@ Aviso: los reales vienen ya optimizados sobre casi todo el periodo de datos, as�
 
 Lógica (hora de servidor, Nueva York + 7 h). ref = apertura de la vela diaria anterior:
 1. Giro: máximo (o mínimo) de una vela de varias horas que supera a las 'izq' velas anteriores y a las 'der' siguientes.
-   Vale el más reciente que no se haya roto, durante 'vida' velas más.
+   Vale el más reciente que no se haya roto, durante 'vida' velas más (core/giros.py).
 2. Entrada: Buy Stop en máximo - desf_compra * ref y Sell Stop en mínimo + desf_venta * ref (un desfase positivo entra
    ANTES de la rotura). La orden solo se pone si el precio está al menos a dist_compra / dist_venta * ref del nivel.
 3. Las órdenes se revisan cada 'paso' minutos desde 'inicio' hasta 'fin_pendientes'. Una posición a la vez.
@@ -22,7 +22,6 @@ No incluye swap, así que los resultados son algo optimistas.
 
 Datos: velas M1 de USOIL en data/USOIL_M1.parquet y fechas de las noticias en data/calendario_usa.csv.
 Uso: python -m estrategias.ruptura_giros_petroleo"""
-import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,17 +30,13 @@ import numpy as np
 import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from core.datos import LIMPIO, cargar
-from core.motor import COLUMNAS, resumen
+from core import giros as comun
+from core.datos import SPECS, cargar
+from core.giros import cargar_configs, giro, hm, leer_calendario, resumen_pct
+from core.motor import COLUMNAS
 
-NUNCA = 24 * 60                                                         # minutos del día
-PRIVADO = LIMPIO / "giros_petroleo.json"                                # parámetros reales, fuera de git
+MEDIANOCHE = 24 * 60                                                    # minutos del día
 HUECO = ("2023-08-31", "2023-12-15")                                    # el export casi no trae velas en ese tramo
-
-
-def hm(texto: str) -> int:
-    h, m = texto.split(":")
-    return int(h) * 60 + int(m)
 
 
 @dataclass(frozen=True)
@@ -80,54 +75,22 @@ EJEMPLO = {
 }
 
 
-def cargar_configs() -> dict:
-    """Parámetros reales si existe el archivo privado; si no, los de ejemplo."""
-    if not PRIVADO.exists():
-        return EJEMPLO
-    return {n: Config(**c) for n, c in json.loads(PRIVADO.read_text(encoding="utf-8")).items()}
+class Mercado(comun.Mercado):
+    """Las velas comunes y, además, dónde empieza y acaba cada día."""
 
-
-def giros(x: np.ndarray, izq: int, der: int, vida: int) -> list:
-    """Para mínimos de x: índices de los giros sin romper cuando ya han cerrado k velas, del más viejo al más nuevo."""
-    n = len(x)
-    vigente = [()] * (n + 1)
-    vivos = []
-    for k in range(1, n + 1):
-        ultimo = x[k - 1]
-        vivos = [i for i in vivos if x[i] <= ultimo and k - i <= der + vida]
-        i = k - 1 - der
-        if i >= izq and x[i] <= x[i - izq:i].min() and x[i] <= x[i + 1:k].min():
-            vivos.append(i)
-        vigente[k] = tuple(vivos)
-    return vigente
-
-
-class Mercado:
-    """Velas M1 en matrices, con lo que comparten todas las simulaciones."""
-
-    def __init__(self, m1: pd.DataFrame, spread_extra: float = 0.0):
-        self.idx = m1.index
-        self.O, self.H, self.L, self.C = (m1[c].to_numpy(float) for c in ("open", "high", "low", "close"))
-        self.sp = m1["spread"].to_numpy(float) + spread_extra
-        self.min = (m1.index.hour * 60 + m1.index.minute).to_numpy()
-        dias = m1.index.normalize()
-        corte = np.flatnonzero(np.r_[True, dias[1:] != dias[:-1]])
-        self.ini, self.fin, self.dias = corte, np.r_[corte[1:], len(m1)], dias[corte]
-        apertura = pd.Series(self.O[corte], self.dias)
-        self.ref = apertura.shift(1).to_numpy()
-        self.m1 = m1
+    def __init__(self, m1: pd.DataFrame, simbolo: str = "USOIL", spread_extra: float = 0.0):
+        super().__init__(m1, SPECS[simbolo]["punto"], SPECS[simbolo]["suelo"], spread_extra)
+        corte = np.flatnonzero(np.r_[True, self.dia[1:] != self.dia[:-1]])
+        self.ini, self.fin, self.dias = corte, np.r_[corte[1:], len(m1)], self.dia[corte]
         self._caros = {}
 
     def minutos_caros(self, tope: float) -> np.ndarray:
         """Velas M1 seguidas, contando la actual, con el spread por encima de tope * ref."""
         if tope not in self._caros:
-            alto = self.sp > tope * np.nan_to_num(np.repeat(self.ref, self.fin - self.ini), nan=1e9)
+            alto = self.sp > tope * np.nan_to_num(self.ref, nan=1e9)
             n = np.arange(len(alto))
             self._caros[tope] = n - np.maximum.accumulate(np.where(alto, -1, n))
         return self._caros[tope]
-
-    def velas(self, horas: int) -> pd.DataFrame:
-        return self.m1.resample(f"{horas}h").agg({"high": "max", "low": "min"}).dropna()
 
 
 def desfase_horario(dia: pd.Timestamp) -> int:
@@ -143,7 +106,7 @@ def bloqueos(cfg: Config, calendario: pd.DataFrame) -> dict:
         if f.tipo in cfg.noticias:
             a, b = map(hm, cfg.noticias[f.tipo])
             d = 60 * desfase_horario(f.fecha)
-            salida.setdefault(f.fecha, []).append((max(a - d, 0), b if b == NUNCA else b - d))
+            salida.setdefault(f.fecha, []).append((max(a - d, 0), b if b == MEDIANOCHE else b - d))
     return salida
 
 
@@ -151,14 +114,10 @@ def simular(mer: Mercado, cfg: Config, calendario: pd.DataFrame, nombre="Giros p
             entradas: dict = None) -> pd.DataFrame:
     """entradas: None (reglas reales) o {día: (índice de vela, lado)} -> mismas salidas con otras entradas (control)."""
     fin_pendientes, cierre_viernes = hm(cfg.fin_pendientes), hm(cfg.cierre_viernes)
-    velas = mer.velas(cfg.marco_h)
-    cierre_vela = (velas.index + pd.Timedelta(hours=cfg.marco_h)).to_numpy()
-    hi, lo = velas["high"].to_numpy(), velas["low"].to_numpy()
-    g_max, g_min = giros(-hi, cfg.izq, cfg.der, cfg.vida), giros(lo, cfg.izq, cfg.der, cfg.vida)
+    maximos, minimos, cerradas, sube, baja = mer.velas(cfg.marco_h)
     no_operar = bloqueos(cfg, calendario)
     O, H, L, C, SP, M = mer.O, mer.H, mer.L, mer.C, mer.sp, mer.min
     caros = mer.minutos_caros(cfg.max_spread)
-    tiempos = mer.idx.to_numpy()
     filas, pos = [], None
 
     def cerrar(i, precio, motivo):
@@ -171,7 +130,7 @@ def simular(mer: Mercado, cfg: Config, calendario: pd.DataFrame, nombre="Giros p
         pos = None
 
     for d, dia in enumerate(mer.dias):
-        ref, a, b = mer.ref[d], mer.ini[d], mer.fin[d]
+        ref, a, b = mer.ref[mer.ini[d]], mer.ini[d], mer.fin[d]
         if np.isnan(ref) or b - a < 60:
             continue
         ventanas = no_operar.get(dia, [])
@@ -215,20 +174,17 @@ def simular(mer: Mercado, cfg: Config, calendario: pd.DataFrame, nombre="Giros p
                     if fin == j:
                         viva = viva_sig
                         continue
-                k = np.searchsorted(cierre_vela, tiempos[j], side="right")
-                abre = np.searchsorted(tiempos, cierre_vela[k - 1])     # vela en curso: también puede romper el giro
+                k = cerradas[j]
                 opciones = []
                 for s in (1, -1):
-                    if s > 0:
-                        roto = H[abre:j].max() if j > abre else -np.inf
-                        cand = [round(hi[g] - cfg.desf_compra * ref, 3) for g in g_max[k] if hi[g] >= roto]
-                        hueco, minimo = (cand[-1] - O[j] - SP[j] if cand else -1), cfg.dist_compra * ref
-                    else:
-                        roto = L[abre:j].min() if j > abre else np.inf
-                        cand = [round(lo[g] + cfg.desf_venta * ref, 3) for g in g_min[k] if lo[g] <= roto]
-                        hueco, minimo = (O[j] - cand[-1] if cand else -1), cfg.dist_venta * ref
-                    if cand and hueco >= minimo:
-                        viva[s] = cand[-1]                              # si no hay hueco, sigue la orden anterior
+                    x, en_curso = (maximos, sube[j]) if s > 0 else (minimos, baja[j])
+                    g = giro(x, k - 1, k, en_curso, cfg.izq, cfg.der, cfg.vida)
+                    if g >= 0:
+                        desf, minimo = (cfg.desf_compra, cfg.dist_compra) if s > 0 else (cfg.desf_venta, cfg.dist_venta)
+                        nuevo = round(s * x[g] - s * desf * ref, 3)
+                        hueco = nuevo - O[j] - SP[j] if s > 0 else O[j] - nuevo
+                        if hueco >= minimo * ref:
+                            viva[s] = nuevo                             # si no hay hueco, sigue la orden anterior
                     if viva[s] is None:
                         continue
                     toca = H[j:fin] + SP[j:fin] >= viva[1] if s > 0 else L[j:fin] <= viva[-1]
@@ -314,12 +270,6 @@ def entradas_al_azar(mer: Mercado, ops: pd.DataFrame, rng: np.random.Generator) 
     return out
 
 
-def pct(ops: pd.DataFrame) -> pd.Series:
-    """Resultado de cada operación en % del precio de entrada, con el spread incluido."""
-    signo = np.where(ops.direccion == "compra", 1, -1)
-    return signo * (ops.p_salida / ops.p_entrada - 1) * 100
-
-
 def operaciones(mer: Mercado, nombre: str, cfg: Config, calendario: pd.DataFrame, **kw) -> pd.DataFrame:
     """Operaciones de una estrategia, sin el hueco de datos de 2023."""
     t = simular(mer, cfg, calendario, nombre=nombre, **kw)
@@ -327,11 +277,6 @@ def operaciones(mer: Mercado, nombre: str, cfg: Config, calendario: pd.DataFrame
 
 
 if __name__ == "__main__":
-    mercado = Mercado(cargar("USOIL", "M1"))
-    noticias = pd.read_csv(LIMPIO / "calendario_usa.csv", parse_dates=["fecha"])
-    configs = cargar_configs()
-    if configs is EJEMPLO:
-        print("Parámetros de EJEMPLO: estos resultados no son los del README")
-    for estrategia, config in configs.items():
-        ops = operaciones(mercado, estrategia, config, noticias)
-        print(f"{estrategia}: {resumen(ops)} | media por operación {pct(ops).mean():+.2f} %")
+    mercado, noticias = Mercado(cargar("USOIL", "M1")), leer_calendario()
+    for estrategia, config in cargar_configs("giros_petroleo.json", Config, EJEMPLO).items():
+        print(f"{estrategia}: {resumen_pct(operaciones(mercado, estrategia, config, noticias))}")

@@ -1,7 +1,7 @@
 
 # 📂 Data
 
-Market data is **not included** in this repository (broker data, ~400 MB). This folder is git-ignored except for this file and `calendario_usa.csv`, the public release dates of US NFP, CPI and Fed decisions (2021–2026).
+Market data is **not included** in this repository (broker data, ~400 MB). This folder is git-ignored except for this file and `calendario_usa.csv`, the public release dates of US NFP, CPI and Fed decisions (2020–2026).
 
 ## 1 · Export from MetaTrader 5
 
@@ -18,7 +18,8 @@ data/raw/XAUUSD_M5_202001020100_202611272140.csv
 | Yen     | USDJPY, EURJPY, GBPJPY, AUDJPY, CADJPY, CHFJPY |
 | Crypto  | BTCUSD                                         |
 | Indices | US500, USTEC, DE40                             |
-| Oil     | USOIL (**M1** instead of M5)                   |
+
+The replicas of the external components (`estrategias/ruptura_giros_*.py`) need **M1** instead: USOIL, XAUUSD, EURUSD, GBPUSD, USDJPY and USTEC. FTMO's `US100.cash` and `GER40.cash` are renamed to USTEC and DE40.
 
 ## 2 · Build the clean files
 
@@ -28,7 +29,7 @@ From the project root:
 python -m core.datos
 ```
 
-It validates every CSV (duplicates, gaps, zero spreads), applies the cost model in `core/datos.py` (`SPECS`) and writes `data/<SYMBOL>_M5.parquet` (`USOIL_M1.parquet` for oil), which is what the strategies and notebooks load.
+It validates every CSV (duplicates, gaps, zero spreads), applies the cost model in `core/datos.py` (`SPECS`) and writes `data/<SYMBOL>_M5.parquet` (or `_M1.parquet`), which is what the strategies and notebooks load.
 
 ## 3 · Portfolio series (optional)
 
