@@ -91,9 +91,11 @@ flowchart LR
 | **Ruptura Donchian** (solo compras, filtro ADX) | XAUUSD | 310 | +0,166 | 2,19 | 0,43 | 0,01 | ⚠️ Pasa el MCPT, no el control al azar |
 | **Gotobi** (días de fixing de Tokio) | USDJPY | 280 | +0,066 | 3,74 | 0,003 ¹ | — | ✅ Fuerte y estable |
 | **Range Breakout** (rango 03:00–06:00, OCO) | USDJPY | 970 | +0,112 | 2,05 | 0,01 | 0,01 | ✅ Pasa los dos controles |
-| **Overnight Bias ORB** | USTEC | 543 | +0,206 | 3,26 | 0,059 | 0,01 | ⚠️ En el límite del control al azar |
+| **Overnight Bias ORB** (versión antigua ²) | USTEC | 543 | +0,206 | 3,26 | 0,059 | 0,01 | ⚠️ En el límite del control al azar |
 
 ¹ Control de Gotobi: la misma estrategia en el mismo número de días hábiles al azar.
+
+² No es la versión que se opera: tiene otro rango nocturno, otra entrada, otro stop y otra salida. La actual está en la [sección de LucidFlex](#lucidflex).
 
 ### Estudiadas y retiradas
 
@@ -114,6 +116,35 @@ flowchart LR
 La correlación diaria entre los tres componentes es ≤ 0,07, por eso el drawdown de la cartera (21 R) es menor que el del oro o el BTC por separado.
 
 ![Cartera Donchian: equity, drawdown, R por año y correlación diaria (gris = validación)](informes/cartera_donchian.png)
+
+<a id="lucidflex"></a>
+
+## 🏦 Segunda cuenta · LucidFlex 25K (futuros)
+
+Cuenta en evaluación, operada con NinjaTrader 8. Tres estrategias propias, 1 contrato por mercado (24-dic-2026).
+
+| Estrategia | Mercado | Idea |
+|---|---|---|
+| **Overnight Bias** | MNQ | El punto en el que abre la sesión de Nueva York dentro del rango nocturno marca la dirección del día. Solo entra si el precio lo confirma y hay tendencia |
+| **Gotobi post-fixing** | 6J | En los días gotobi, la demanda de dólares de las empresas japonesas se concentra antes del fixing de Tokio. Busca la recuperación del yen justo después |
+| **Turn of the month** | MES + MYM | Los índices tienden a subir en los primeros días del mes por la entrada de dinero de fondos y planes de pensiones |
+
+**Riesgo:** 1 contrato por mercado y todas las posiciones se cierran en el día.
+
+**Backtest** (2020 a oct-2026, 1 contrato, con costes, datos CFD):
+
+| | Ops | Total | PF |
+|---|---|---|---|
+| Overnight Bias (MNQ) | 685 | +25.544 $ | 1,51 |
+| Gotobi post-fixing (6J) | 480 | +7.226 $ | 1,60 |
+| Turn of the month (MES) | 246 | +7.112 $ | 1,47 |
+| Turn of the month (MYM) ³ | 246 | +5.887 $ | 1,49 |
+
+³ Aproximado con datos del S&P 500.
+
+**Montecarlo de la evaluación** (cuenta nueva, las tres estrategias): aprueba el **61 %** de las veces si se conserva el 75 % de la ganancia media del backtest, y el **47 %** si se conserva el 50 %.
+
+*Limitaciones: los backtests usan datos CFD, no de los futuros que se operan. Ni las reglas exactas ni el código de estas tres versiones se publican. En real hay muy pocas operaciones: aún no demuestran nada.*
 
 ## 🧠 Conclusiones
 
