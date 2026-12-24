@@ -24,7 +24,7 @@ Each strategy is rebuilt bar by bar from M5 data with **realistic costs and swap
 | **Stage** | Challenge, since 23 Nov 2026 | Evaluation |
 | **Version** | Own EA v3.11 | — |
 | **Active** | Donchian gold, JPY and BTC · Range Breakout JPY · Gotobi · Gotobi post-fixing | Overnight Bias · Gotobi post-fixing · Turn of the month |
-| **Other** | 4 external components at fixed lot size | — |
+| **Other** | 4 external components with their own position sizing | — |
 | **Out** | Williams BTC (retired on 21 Dec 2026) · Williams USTEC · ORB DAX | ER trend (it lowered the simulated pass rate from 61 % to 44 %) |
 
 There are very few live trades so far: they do not prove anything yet.
@@ -41,7 +41,7 @@ The goal is to stay away from FTMO's limits (−5 % daily and −10 % total) eve
 | **Daily stop** | −4 %, before FTMO's limit |
 | **Total stop** | −9 %, before FTMO's limit |
 
-**External components:** the account also runs 4 commercial EAs at fixed lot size. They are not own strategies: their results are not mixed with the ones in this repository, and the drawdown cuts do not apply to them.
+**External components:** the account also runs 4 commercial EAs with their own position sizing. They are not own strategies: their results are not mixed with the ones in this repository, and the drawdown cuts do not apply to them.
 
 *The Monte Carlo on this page applies the drawdown cuts and the own stops, with the own strategies only.*
 

@@ -23,7 +23,7 @@ Cada estrategia se reconstruye vela a vela con datos M5, **costes y swaps realis
 | **Fase** | Challenge, desde el 23-nov-2026 | Evaluación |
 | **Versión** | EA propio v3.11 | — |
 | **Activas** | Donchian oro, JPY y BTC · Range Breakout JPY · Gotobi · Gotobi post-fixing | Overnight Bias · Gotobi post-fixing · Turn of the month |
-| **Otros** | 4 componentes externos a lote fijo | — |
+| **Otros** | 4 componentes externos con su propia gestión de lote | — |
 | **Fuera** | Williams BTC (retirada el 21-dic-2026) · Williams USTEC · ORB DAX | Tendencia ER (bajaba el aprobado simulado del 61 % al 44 %) |
 
 En real hay muy pocas operaciones: todavía no demuestran nada.
@@ -40,7 +40,7 @@ El objetivo es no acercarse a los límites de FTMO (−5 % diario y −10 % tota
 | **Corte diario** | −4 %, antes del límite de FTMO |
 | **Corte total** | −9 %, antes del límite de FTMO |
 
-**Componentes externos:** la cuenta incluye además 4 EAs comerciales a lote fijo. No son estrategias propias: sus resultados no se mezclan con los de este repositorio, y los recortes por pérdidas no les afectan.
+**Componentes externos:** la cuenta incluye además 4 EAs comerciales con su propia gestión de lote. No son estrategias propias: sus resultados no se mezclan con los de este repositorio, y los recortes por pérdidas no les afectan.
 
 *El Montecarlo de esta página aplica los recortes por pérdidas y los cortes propios, solo con las estrategias propias.*
 
