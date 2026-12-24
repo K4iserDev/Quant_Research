@@ -29,6 +29,22 @@ Each strategy is rebuilt bar by bar from M5 data with **realistic costs and swap
 
 There are very few live trades so far: they do not prove anything yet.
 
+## 🛡️ Risk management (FTMO account)
+
+The goal is to stay away from FTMO's limits (−5 % daily and −10 % total) even through a losing streak.
+
+| Rule | Value |
+|---|---|
+| **Base risk** | 0.6 % per trade, adjusted with a different weight for each strategy |
+| **Drawdown cuts** | Half the risk after losing 2 % and a quarter after losing 4 %, measured on the initial balance |
+| **Max open risk** | 3.5 % |
+| **Daily stop** | −4 %, before FTMO's limit |
+| **Total stop** | −9 %, before FTMO's limit |
+
+**External components:** the account also runs 4 commercial EAs at fixed lot size. They are not own strategies: their results are not mixed with the ones in this repository, and the drawdown cuts do not apply to them.
+
+*The Monte Carlo on this page does not simulate the drawdown cuts or the own stops: it only applies FTMO's limits.*
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
   <img src="docs/cartera_edge_light.png" alt="Cartera_10_FTMO: cumulative equity and drawdown, MT5 backtest">

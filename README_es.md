@@ -28,6 +28,22 @@ Cada estrategia se reconstruye vela a vela con datos M5, **costes y swaps realis
 
 En real hay muy pocas operaciones: todavía no demuestran nada.
 
+## 🛡️ Gestión de riesgo (cuenta FTMO)
+
+El objetivo es no acercarse a los límites de FTMO (−5 % diario y −10 % total) aunque llegue una mala racha.
+
+| Regla | Valor |
+|---|---|
+| **Riesgo base** | 0,6 % por operación, ajustado con un peso distinto para cada estrategia |
+| **Recorte por pérdidas** | La mitad del riesgo al perder un 2 % y una cuarta parte al perder un 4 %, sobre el balance inicial |
+| **Riesgo abierto máximo** | 3,5 % |
+| **Corte diario** | −4 %, antes del límite de FTMO |
+| **Corte total** | −9 %, antes del límite de FTMO |
+
+**Componentes externos:** la cuenta incluye además 4 EAs comerciales a lote fijo. No son estrategias propias: sus resultados no se mezclan con los de este repositorio, y los recortes por pérdidas no les afectan.
+
+*El Montecarlo de esta página no simula los recortes por pérdidas ni los cortes propios: solo aplica los límites de FTMO.*
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
   <img src="docs/cartera_edge_light.png" alt="Cartera_10_FTMO: equity acumulada y drawdown, backtest MT5">
