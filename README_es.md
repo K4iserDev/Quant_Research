@@ -19,7 +19,9 @@ Cada estrategia se reconstruye vela a vela con datos M5, **costes y swaps realis
   <img src="docs/cartera_edge_light.png" alt="Cartera_10_FTMO: equity acumulada y drawdown, backtest MT5">
 </picture>
 
-**Cartera completa:** 6 estrategias propias · riesgo base 0,60 % por operación · sin interés compuesto · backtest MT5 (OHLC 1 min).
+**Cartera anterior al 21-dic-2026:** 6 estrategias propias · riesgo base 0,60 % por operación · sin interés compuesto · backtest MT5 (OHLC 1 min).
+
+> ⚠️ Los gráficos de la cartera y el Montecarlo de esta página todavía incluyen Williams BTC, retirada el 21-dic-2026. Pendientes de recalcular con la composición actual.
 
 <img src="docs/cartera_metricas_dark.png" alt="Cartera_10_FTMO: rentabilidad mensual, total por año y métricas por estrategia">
 
@@ -32,7 +34,7 @@ Cada estrategia se reconstruye vela a vela con datos M5, **costes y swaps realis
   <img src="docs/cartera_montecarlo_light.png" alt="Simulación de Montecarlo: abanico a un año, drawdown máximo y probabilidad de aprobar FTMO según el riesgo">
 </picture>
 
-La serie diaria de la cartera completa se remuestrea por bloques de 20 días (conservando las rachas perdedoras y la volatilidad agrupada) para generar **10.000 trayectorias posibles**.
+La serie diaria de la cartera anterior (con Williams BTC) se remuestrea por bloques de 20 días (conservando las rachas perdedoras y la volatilidad agrupada) para generar **10.000 trayectorias posibles**.
 
 | Con el riesgo actual (0,60 % por operación) | |
 |---|---|
@@ -90,10 +92,15 @@ flowchart LR
 | **Gotobi** (días de fixing de Tokio) | USDJPY | 280 | +0,066 | 3,74 | 0,003 ¹ | — | ✅ Fuerte y estable |
 | **Range Breakout** (rango 03:00–06:00, OCO) | USDJPY | 970 | +0,112 | 2,05 | 0,01 | 0,01 | ✅ Pasa los dos controles |
 | **Overnight Bias ORB** | USTEC | 543 | +0,206 | 3,26 | 0,059 | 0,01 | ⚠️ En el límite del control al azar |
-| **Williams volatility breakout** | BTCUSD | 725 | +0,068 | 2,07 | 0,024 | 0,038 | ✅ Ventaja pequeña pero real |
-| **Williams volatility breakout** | USTEC | 780 | +0,034 | 1,37 | 0,073 | 0,115 | ⚠️ No pasa los controles, en vigilancia |
 
 ¹ Control de Gotobi: la misma estrategia en el mismo número de días hábiles al azar.
+
+### Estudiadas y retiradas
+
+| Estrategia | Mercado | Ops | E[R] | t | p azar | p MCPT | Motivo |
+|---|---|---|---|---|---|---|---|
+| **Williams volatility breakout** | BTCUSD | 725 | +0,068 | 2,07 | 0,024 | 0,038 | Retirada el 21-dic-2026: pasa los dos controles, pero no mejora el Montecarlo de la cartera |
+| **Williams volatility breakout** | USTEC | 780 | +0,034 | 1,37 | 0,073 | 0,115 | Fuera de la cartera: no pasa los controles |
 
 ### Cartera Donchian (oro + JPY + BTC, mismo riesgo por estrategia)
 

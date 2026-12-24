@@ -20,7 +20,9 @@ Each strategy is rebuilt bar by bar from M5 data with **realistic costs and swap
   <img src="docs/cartera_edge_light.png" alt="Cartera_10_FTMO: cumulative equity and drawdown, MT5 backtest">
 </picture>
 
-**Full portfolio:** 6 own strategies · base risk 0.60 % per trade · no compounding · MT5 backtest (1-min OHLC).
+**Portfolio before 21 Dec 2026:** 6 own strategies · base risk 0.60 % per trade · no compounding · MT5 backtest (1-min OHLC).
+
+> ⚠️ The portfolio charts and the Monte Carlo on this page still include Williams BTC, retired on 21 Dec 2026. They are pending recalculation with the current portfolio.
 
 <img src="docs/cartera_metricas_dark.png" alt="Cartera_10_FTMO: monthly returns heatmap, yearly totals and metrics per strategy">
 
@@ -33,7 +35,7 @@ Each strategy is rebuilt bar by bar from M5 data with **realistic costs and swap
   <img src="docs/cartera_montecarlo_light.png" alt="Monte Carlo simulation: one-year fan chart, max drawdown distribution and FTMO pass rate by risk">
 </picture>
 
-The full portfolio's daily returns are resampled in 20-day blocks (keeping losing streaks and volatility clusters) to build **10,000 possible paths**.
+The daily returns of the previous portfolio (with Williams BTC) are resampled in 20-day blocks (keeping losing streaks and volatility clusters) to build **10,000 possible paths**.
 
 | With the current risk (0.60 % per trade) | |
 |---|---|
@@ -91,10 +93,15 @@ flowchart LR
 | **Gotobi** (Tokyo fixing days)                | USDJPY | 280    | +0.066 | 3.74 | 0.003 ¹ | —     | ✅ Strong and stable                     |
 | **Range Breakout** (03:00–06:00 range, OCO)  | USDJPY | 970    | +0.112 | 2.05 | 0.01     | 0.01   | ✅ Passes both controls                  |
 | **Overnight Bias ORB**                        | USTEC  | 543    | +0.206 | 3.26 | 0.059    | 0.01   | ⚠️ Borderline on random control        |
-| **Williams volatility breakout**              | BTCUSD | 725    | +0.068 | 2.07 | 0.024    | 0.038  | ✅ Small but real edge                   |
-| **Williams volatility breakout**              | USTEC  | 780    | +0.034 | 1.37 | 0.073    | 0.115  | ⚠️ Does not pass controls, under watch |
 
 ¹ Gotobi control: the same strategy on the same number of random business days.
+
+### Studied and retired
+
+| Strategy | Market | Trades | E[R] | t | p random | p MCPT | Reason |
+|---|---|---|---|---|---|---|---|
+| **Williams volatility breakout** | BTCUSD | 725 | +0.068 | 2.07 | 0.024 | 0.038 | Retired on 21 Dec 2026: passes both controls, but does not improve the portfolio's Monte Carlo |
+| **Williams volatility breakout** | USTEC | 780 | +0.034 | 1.37 | 0.073 | 0.115 | Not in the portfolio: does not pass the controls |
 
 ### Donchian portfolio (gold + JPY + BTC, same risk per strategy)
 
