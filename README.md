@@ -247,7 +247,7 @@ Quant_Research/
 - [ ] Independent holdout on Dukascopy data
 - [ ] Same output format and controls for every strategy
 - [ ] MT5 real-tick comparison for every strategy
-- [ ] Rebuild the 6 own strategies of the FTMO account in Python with the same controls
+- [ ] Rebuild the FTMO portfolio in Python with the same controls, except Gotobi post-fixing, whose rules are not published
 
 ---
 
