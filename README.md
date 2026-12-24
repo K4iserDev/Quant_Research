@@ -15,6 +15,20 @@
 
 Each strategy is rebuilt bar by bar from M5 data with **realistic costs and swaps**, then has to beat **random-entry controls** and **permutation tests (MCPT)** on a development period, and hold up on an **untouched validation period**. Every variant tried is logged, so the number of tests is known and the significance threshold is corrected for it.
 
+## 📌 Portfolio status
+
+*Updated on 24 Dec 2026.*
+
+| | FTMO 2-Step 10k Swing (MT5) | LucidFlex 25K (NinjaTrader 8) |
+|---|---|---|
+| **Stage** | Challenge, since 23 Nov 2026 | Evaluation |
+| **Version** | Own EA v3.11 | — |
+| **Active** | Donchian gold, JPY and BTC · Range Breakout JPY · Gotobi · Gotobi post-fixing | Overnight Bias · Gotobi post-fixing · Turn of the month |
+| **Other** | 4 external components at fixed lot size | — |
+| **Out** | Williams BTC (retired on 21 Dec 2026) · Williams USTEC · ORB DAX | ER trend (it lowered the simulated pass rate from 61 % to 44 %) |
+
+There are very few live trades so far: they do not prove anything yet.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
   <img src="docs/cartera_edge_light.png" alt="Cartera_10_FTMO: cumulative equity and drawdown, MT5 backtest">
@@ -79,7 +93,7 @@ flowchart LR
     C --> D{Development 2020–23<br/>beats random control<br/>and MCPT?}
     D -- no --> X[❌ Discarded]
     D -- yes --> E[Validation 2024–26<br/>run once]
-    E --> F[MT5 Strategy Tester<br/>real ticks]
+    E --> F[MT5 Strategy Tester<br/>1-min OHLC]
     F --> G[Demo account]
 ```
 
@@ -205,7 +219,7 @@ Quant_Research/
 
 ## ⚠️ Known limitations
 
-- M5 candles, not ticks: intrabar execution is approximated (that is why every strategy is re-tested in MT5 with real ticks).
+- M5 candles, not ticks: intrabar execution is approximated (the MT5 portfolio backtest uses 1-minute OHLC, not real ticks either).
 - Costs are modelled from one broker's export; other brokers may differ.
 - A single data source: an independent holdout (Dukascopy) is still pending.
 - The MQL5 Expert Advisors are kept in a private repository.
@@ -215,7 +229,8 @@ Quant_Research/
 - [ ] Independent holdout on Dukascopy data
 - [ ] Same output format and controls for every strategy
 - [ ] MT5 real-tick comparison for every strategy
-- [ ] Rebuild the full 9-strategy portfolio in Python with the same controls
+- [ ] Recalculate the charts and Monte Carlo with the current portfolio (v3.11)
+- [ ] Rebuild the 6 own strategies of the FTMO account in Python with the same controls
 
 ---
 

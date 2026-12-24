@@ -14,6 +14,20 @@
 
 Cada estrategia se reconstruye vela a vela con datos M5, **costes y swaps realistas**, y tiene que superar **controles de entrada al azar** y **tests de permutación (MCPT)** en el periodo de desarrollo, y aguantar en un **periodo de validación que no se toca**. Cada variante probada queda registrada, así que se sabe cuántos tests se han hecho y el umbral de significación se corrige en consecuencia.
 
+## 📌 Estado de la cartera
+
+*Actualizado el 24-dic-2026.*
+
+| | FTMO 2-Step 10k Swing (MT5) | LucidFlex 25K (NinjaTrader 8) |
+|---|---|---|
+| **Fase** | Challenge, desde el 23-nov-2026 | Evaluación |
+| **Versión** | EA propio v3.11 | — |
+| **Activas** | Donchian oro, JPY y BTC · Range Breakout JPY · Gotobi · Gotobi post-fixing | Overnight Bias · Gotobi post-fixing · Turn of the month |
+| **Otros** | 4 componentes externos a lote fijo | — |
+| **Fuera** | Williams BTC (retirada el 21-dic-2026) · Williams USTEC · ORB DAX | Tendencia ER (bajaba el aprobado simulado del 61 % al 44 %) |
+
+En real hay muy pocas operaciones: todavía no demuestran nada.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
   <img src="docs/cartera_edge_light.png" alt="Cartera_10_FTMO: equity acumulada y drawdown, backtest MT5">
@@ -78,7 +92,7 @@ flowchart LR
     C --> D{Desarrollo 2020–23<br/>¿supera el control al azar<br/>y el MCPT?}
     D -- no --> X[❌ Descartada]
     D -- sí --> E[Validación 2024–26<br/>una sola vez]
-    E --> F[Strategy Tester MT5<br/>ticks reales]
+    E --> F[Strategy Tester MT5<br/>OHLC 1 min]
     F --> G[Cuenta demo]
 ```
 
@@ -204,7 +218,7 @@ Quant_Research/
 
 ## ⚠️ Limitaciones conocidas
 
-- Velas M5, no ticks: la ejecución dentro de la vela es aproximada (por eso cada estrategia se vuelve a probar en MT5 con ticks reales).
+- Velas M5, no ticks: la ejecución dentro de la vela es aproximada (el backtest de la cartera en MT5 usa OHLC de 1 minuto, tampoco ticks reales).
 - Los costes se modelan a partir del export de un solo bróker; otros brókers pueden diferir.
 - Una única fuente de datos: falta un holdout independiente (Dukascopy).
 - Los Expert Advisors de MQL5 están en un repositorio privado.
@@ -214,7 +228,8 @@ Quant_Research/
 - [ ] Holdout independiente con datos de Dukascopy
 - [ ] Mismo formato de salida y controles en todas las estrategias
 - [ ] Comparación con MT5 y ticks reales para todas las estrategias
-- [ ] Reconstruir en Python la cartera completa de 9 estrategias con los mismos controles
+- [ ] Recalcular los gráficos y el Montecarlo con la composición actual (v3.11)
+- [ ] Reconstruir en Python las 6 estrategias propias de la cuenta FTMO con los mismos controles
 
 ---
 
