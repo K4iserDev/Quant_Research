@@ -42,18 +42,16 @@ El objetivo es no acercarse a los límites de FTMO (−5 % diario y −10 % tota
 
 **Componentes externos:** la cuenta incluye además 4 EAs comerciales a lote fijo. No son estrategias propias: sus resultados no se mezclan con los de este repositorio, y los recortes por pérdidas no les afectan.
 
-*El Montecarlo de esta página no simula los recortes por pérdidas ni los cortes propios: solo aplica los límites de FTMO.*
+*El Montecarlo de esta página aplica los recortes por pérdidas y los cortes propios, solo con las estrategias propias.*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
-  <img src="docs/cartera_edge_light.png" alt="Cartera_10_FTMO: equity acumulada y drawdown, backtest MT5">
+  <img src="docs/cartera_edge_light.png" alt="Cartera FTMO: equity acumulada y drawdown, backtest MT5">
 </picture>
 
-**Cartera anterior al 21-dic-2026:** 6 estrategias propias · riesgo base 0,60 % por operación · sin interés compuesto · backtest MT5 (OHLC 1 min).
+**Cartera actual:** 6 estrategias propias · riesgo base 0,60 % por operación · sin interés compuesto · backtest MT5 (OHLC 1 min), de enero de 2020 a diciembre de 2026. Sin los componentes externos.
 
-> ⚠️ Los gráficos de la cartera y el Montecarlo de esta página todavía incluyen Williams BTC, retirada el 21-dic-2026. Pendientes de recalcular con la composición actual.
-
-<img src="docs/cartera_metricas_dark.png" alt="Cartera_10_FTMO: rentabilidad mensual, total por año y métricas por estrategia">
+<img src="docs/cartera_metricas_dark.png" alt="Cartera FTMO: rentabilidad mensual, total por año y métricas por estrategia">
 
 ---
 
@@ -64,18 +62,22 @@ El objetivo es no acercarse a los límites de FTMO (−5 % diario y −10 % tota
   <img src="docs/cartera_montecarlo_light.png" alt="Simulación de Montecarlo: abanico a un año, drawdown máximo y probabilidad de aprobar FTMO según el riesgo">
 </picture>
 
-La serie diaria de la cartera anterior (con Williams BTC) se remuestrea por bloques de 20 días (conservando las rachas perdedoras y la volatilidad agrupada) para generar **10.000 trayectorias posibles**.
+La serie diaria de las 6 estrategias propias se remuestrea por bloques de 10 días (conservando las rachas perdedoras y la volatilidad agrupada) para generar **10.000 trayectorias posibles** desde el balance inicial, con la gestión de riesgo descrita arriba.
 
-| Con el riesgo actual (0,60 % por operación) | |
-|---|---|
-| Aprueba las dos fases del FTMO Challenge 2-Step (+10 % y luego +5 %, sin tocar −5 % diario ni −10 % total) | **98 %** |
-| Mediana de tiempo para aprobar las dos fases | **139 días de trading** |
-| Rentabilidad mediana a un año · años positivos | **+25 %** · **98 %** |
-| Drawdown máximo mediano en un año · 5 % peor | **−6,3 %** · **−10,9 %** |
+Un backtest siempre es optimista, así que la simulación se repite conservando solo una parte de su ganancia media. **El caso base es el 50 %**, el que muestran los gráficos.
 
-Más riesgo aprueba antes pero falla más: con 1,20 % por operación la mediana baja a 60 días y la probabilidad de aprobar al 84 %.
+| Ganancia del backtest que se conserva | Aprueba las dos fases | Toca el corte total | Mediana para aprobar | Aprueba en un año |
+|---|---|---|---|---|
+| 100 % | > 99,9 % | < 0,1 % | 158 días | 84 % |
+| 75 % | 99,9 % | < 0,1 % | 209 días | 63 % |
+| **50 % (base)** | **96,1 %** | **0,1 %** | **306 días** | **38 %** |
+| 25 % | 66,0 % | 3,6 % | 419 días | 18 % |
 
-*Limitaciones: la simulación solo puede ser tan buena como el backtest que remuestrea, y no tiene en cuenta que las estrategias pierdan ventaja con el tiempo. Usa cierres diarios, así que no ve las caídas intradía que se recuperan antes del cierre: la probabilidad real de tocar el límite diario es algo mayor.*
+Días de trading. Cada fase (+10 % y +5 %) tiene un máximo de 1.000 días: FTMO no pone límite, pero la trayectoria que no acaba en ese plazo cuenta como no aprobada.
+
+En el caso base, la rentabilidad mediana a un año es del **+11,1 %**, con un **84 %** de años positivos y un drawdown máximo mediano del **−5,4 %** (−9,5 % en el 5 % peor). Subir el riesgo al 1,20 % por operación baja la mediana a 174 días, pero multiplica las veces que se toca el corte total (del 0,1 % al 6,5 %).
+
+*Limitaciones: la simulación solo puede ser tan buena como el backtest que remuestrea. Usa cierres diarios, así que no ve las caídas intradía que se recuperan antes del cierre: la probabilidad real de tocar un corte es algo mayor.*
 
 ---
 
@@ -244,7 +246,6 @@ Quant_Research/
 - [ ] Holdout independiente con datos de Dukascopy
 - [ ] Mismo formato de salida y controles en todas las estrategias
 - [ ] Comparación con MT5 y ticks reales para todas las estrategias
-- [ ] Recalcular los gráficos y el Montecarlo con la composición actual (v3.11)
 - [ ] Reconstruir en Python las 6 estrategias propias de la cuenta FTMO con los mismos controles
 
 ---

@@ -1,4 +1,4 @@
-"""Panel de métricas de la Cartera_10_FTMO en tema oscuro (para el README).
+"""Panel de métricas de la Cartera FTMO en tema oscuro (para el README).
 
 Arriba: rentabilidad mensual (mapa de calor) + total por año.
 Abajo: métricas por estrategia (Sharpe en barras; win rate, PF y máx. DD en texto).
@@ -29,7 +29,8 @@ def es(x, d=1):
 d = pd.read_parquet(SERIE)
 r = d["Cartera"].astype(float)
 NOMBRES = {"Donchian oro": "Donchian Oro", "Donchian JPY": "Donchian JPY", "Donchian BTC": "Donchian BTC",
-           "Gotobi": "Gotobi", "Range Breakout": "Range Breakout JPY", "Williams BTC": "Williams BTC"}
+           "Gotobi": "Gotobi", "Gotobi post-fixing": "Gotobi post-fixing",
+           "Range Breakout": "Range Breakout JPY"}
 filas = []
 for c, nom in NOMBRES.items():
     x = d[c].astype(float)
@@ -45,7 +46,7 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11})
 fig = plt.figure(figsize=(12, 9.6), dpi=150, facecolor=BG)
 gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.15], width_ratios=[12, 1.6],
                       hspace=0.42, wspace=0.04, left=0.17, right=0.95, top=0.86, bottom=0.07)
-fig.text(0.04, 0.955, "Cartera_10_FTMO · métricas", color=INK, fontsize=17, fontweight="bold")
+fig.text(0.04, 0.955, "Cartera FTMO · métricas", color=INK, fontsize=17, fontweight="bold")
 fig.text(0.04, 0.925, "6 estrategias propias · riesgo base 0,60 % · sin interés compuesto · backtest MT5 (OHLC 1 min)",
          color=INK2, fontsize=11)
 

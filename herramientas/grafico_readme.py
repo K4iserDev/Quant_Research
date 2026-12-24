@@ -1,4 +1,4 @@
-"""Gráfico del edge de la Cartera_10_FTMO para el README (versión clara y oscura).
+"""Gráfico del edge de la Cartera FTMO para el README (versión clara y oscura).
 
 Entrada: serie diaria de la Cartera en % de una cuenta de 10k (riesgo base 0,60 %, sin compuesto).
 Salida: docs/cartera_edge_light.png y cartera_edge_dark.png
@@ -50,7 +50,7 @@ for nombre, t in TEMAS.items():
     gs = fig.add_gridspec(2, 1, height_ratios=[3.2, 1], hspace=0.12, left=0.09, right=0.97, top=0.74, bottom=0.08)
     ax, ax2 = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
 
-    fig.text(0.09, 0.945, "Cartera_10_FTMO · equity acumulada", color=t["ink"], fontsize=17, fontweight="bold")
+    fig.text(0.09, 0.945, "Cartera FTMO · equity acumulada", color=t["ink"], fontsize=17, fontweight="bold")
     fig.text(0.09, 0.905, f"6 estrategias propias · riesgo base 0,60 % · sin interés compuesto · "
                           f"backtest MT5 {r.index[0]:%m/%Y}–{r.index[-1]:%m/%Y}",
              color=t["ink2"], fontsize=11)
@@ -80,6 +80,7 @@ for nombre, t in TEMAS.items():
 
     ax2.fill_between(dd.index, dd.values, 0, color=t["dd"], alpha=0.35, linewidth=0)
     ax2.plot(dd.index, dd.values, color=t["dd"], linewidth=1)
+    ax2.yaxis.set_major_locator(plt.MultipleLocator(2))
     ax2.set_ylabel("Drawdown", color=t["ink2"])
     ax2.yaxis.set_major_formatter(lambda v, _: f"{v:.0f} %".replace("-", "−"))
     ax2.set_xlim(eq.index[0], eq.index[-1])

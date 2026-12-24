@@ -43,18 +43,16 @@ The goal is to stay away from FTMO's limits (−5 % daily and −10 % total) eve
 
 **External components:** the account also runs 4 commercial EAs at fixed lot size. They are not own strategies: their results are not mixed with the ones in this repository, and the drawdown cuts do not apply to them.
 
-*The Monte Carlo on this page does not simulate the drawdown cuts or the own stops: it only applies FTMO's limits.*
+*The Monte Carlo on this page applies the drawdown cuts and the own stops, with the own strategies only.*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
-  <img src="docs/cartera_edge_light.png" alt="Cartera_10_FTMO: cumulative equity and drawdown, MT5 backtest">
+  <img src="docs/cartera_edge_light.png" alt="FTMO portfolio: cumulative equity and drawdown, MT5 backtest">
 </picture>
 
-**Portfolio before 21 Dec 2026:** 6 own strategies · base risk 0.60 % per trade · no compounding · MT5 backtest (1-min OHLC).
+**Current portfolio:** 6 own strategies · base risk 0.60 % per trade · no compounding · MT5 backtest (1-min OHLC), January 2020 to December 2026. External components not included.
 
-> ⚠️ The portfolio charts and the Monte Carlo on this page still include Williams BTC, retired on 21 Dec 2026. They are pending recalculation with the current portfolio.
-
-<img src="docs/cartera_metricas_dark.png" alt="Cartera_10_FTMO: monthly returns heatmap, yearly totals and metrics per strategy">
+<img src="docs/cartera_metricas_dark.png" alt="FTMO portfolio: monthly returns heatmap, yearly totals and metrics per strategy">
 
 ---
 
@@ -65,18 +63,22 @@ The goal is to stay away from FTMO's limits (−5 % daily and −10 % total) eve
   <img src="docs/cartera_montecarlo_light.png" alt="Monte Carlo simulation: one-year fan chart, max drawdown distribution and FTMO pass rate by risk">
 </picture>
 
-The daily returns of the previous portfolio (with Williams BTC) are resampled in 20-day blocks (keeping losing streaks and volatility clusters) to build **10,000 possible paths**.
+The daily returns of the 6 own strategies are resampled in 10-day blocks (keeping losing streaks and volatility clusters) to build **10,000 possible paths** from the initial balance, with the risk management described above.
 
-| With the current risk (0.60 % per trade) | |
-|---|---|
-| Pass both phases of the FTMO Challenge 2-Step (+10 %, then +5 %, without breaching −5 % daily or −10 % total) | **98 %** |
-| Median time to pass both phases | **139 trading days** |
-| Median return after one year · positive years | **+25 %** · **98 %** |
-| Median max drawdown in one year · worst 5 % | **−6.3 %** · **−10.9 %** |
+A backtest is always optimistic, so the simulation is repeated keeping only part of its average profit. **The base case is 50 %**, the one shown in the charts.
 
-More risk passes faster but fails more often: at 1.20 % per trade the median drops to 60 days and the pass rate to 84 %.
+| Backtest profit kept | Passes both phases | Hits the total stop | Median time to pass | Passes within a year |
+|---|---|---|---|---|
+| 100 % | > 99.9 % | < 0.1 % | 158 days | 84 % |
+| 75 % | 99.9 % | < 0.1 % | 209 days | 63 % |
+| **50 % (base)** | **96.1 %** | **0.1 %** | **306 days** | **38 %** |
+| 25 % | 66.0 % | 3.6 % | 419 days | 18 % |
 
-*Caveats: the simulation can only be as good as the backtest it resamples, and it does not model strategies decaying over time. It uses daily closes, so intraday drops that recover before the close are not seen: the real chance of hitting the daily limit is somewhat higher.*
+Trading days. Each phase (+10 % and +5 %) has a maximum of 1,000 days: FTMO sets no limit, but a path that does not finish in that time counts as not passed.
+
+In the base case, the median one-year return is **+11.1 %**, with **84 %** positive years and a median max drawdown of **−5.4 %** (−9.5 % in the worst 5 %). Raising the risk to 1.20 % per trade cuts the median to 174 days, but multiplies how often the total stop is hit (from 0.1 % to 6.5 %).
+
+*Caveats: the simulation can only be as good as the backtest it resamples. It uses daily closes, so intraday drops that recover before the close are not seen: the real chance of hitting a stop is somewhat higher.*
 
 ---
 
@@ -245,7 +247,6 @@ Quant_Research/
 - [ ] Independent holdout on Dukascopy data
 - [ ] Same output format and controls for every strategy
 - [ ] MT5 real-tick comparison for every strategy
-- [ ] Recalculate the charts and Monte Carlo with the current portfolio (v3.11)
 - [ ] Rebuild the 6 own strategies of the FTMO account in Python with the same controls
 
 ---
