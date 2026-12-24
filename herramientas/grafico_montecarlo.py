@@ -177,8 +177,8 @@ for nombre, t in TEMAS.items():
     ax2.axvline(CORTE_TOTAL, color=t["ink"], linewidth=1, linestyle="--")
     ax2.set_ylim(0, ax2.get_ylim()[1] * 1.15)                                         # hueco para el texto
     ax2.axvline(np.median(dd), color=t["ink2"], linewidth=1)
-    ax2.text(0.02, 0.92, f"mediana {es(np.median(dd))} % · 5 % peor: {es(np.percentile(dd, 5))} %",
-             transform=ax2.transAxes, color=t["ink2"], fontsize=9.5)
+    ax2.text(0, 0.92, f"mediana {es(np.median(dd))} % · 5 % peor: {es(np.percentile(dd, 5))} %",
+             transform=ax2.transAxes, color=t["ink2"], fontsize=9)
     ax2.xaxis.set_major_formatter(lambda v, _: f"{v:.0f} %".replace("-", "−"))
     ax2.xaxis.set_major_locator(plt.MultipleLocator(5))
     ax2.set_yticks([])

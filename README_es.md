@@ -22,10 +22,13 @@ Cada estrategia se reconstruye vela a vela con datos M5, **costes y swaps realis
 |---|---|---|
 | **Fase** | Challenge, desde el 23-nov-2026 | Evaluación |
 | **Versión** | EA propio v3.11 | — |
-| **Activas** | Donchian oro, JPY y BTC · Range Breakout JPY · Gotobi · Gotobi post-fixing | Overnight Bias · Gotobi post-fixing · Turn of the month |
+| **Activas** | Donchian JPY y BTC · Range Breakout JPY · Gotobi · Gotobi post-fixing | Overnight Bias · Gotobi post-fixing · Turn of the month |
 | **Otros** | 4 componentes externos con su propia gestión de lote | — |
+| **En pausa** | Donchian oro, por tamaño de cuenta (24-dic-2026) ⁴ | — |
 | **En reserva** | Breakout propio en oro (no se opera) | — |
 | **Fuera** | Williams BTC (retirada el 21-dic-2026) · Williams USTEC · ORB DAX | Tendencia ER (bajaba el aprobado simulado del 61 % al 44 %) |
+
+⁴ Con 10.000 $ y el oro a los precios de 2026, el lote que le toca es menor que el mínimo de 0,01, así que arriesgaba más de lo previsto. Volverá con una cuenta mayor; su réplica sigue en el repositorio.
 
 En real hay muy pocas operaciones: todavía no demuestran nada.
 
@@ -50,7 +53,7 @@ El objetivo es no acercarse a los límites de FTMO (−5 % diario y −10 % tota
   <img src="docs/cartera_edge_light.png" alt="Cartera FTMO: equity acumulada y drawdown, backtest MT5">
 </picture>
 
-**Cartera actual:** 6 estrategias propias · riesgo base 0,60 % por operación · sin interés compuesto · backtest MT5 (OHLC 1 min), de enero de 2020 a diciembre de 2026. Sin los componentes externos.
+**Cartera actual:** 5 estrategias propias · riesgo base 0,60 % por operación · sin interés compuesto · backtest MT5 (OHLC 1 min), de enero de 2020 a diciembre de 2026. Sin Donchian oro (en pausa) ni los componentes externos.
 
 <img src="docs/cartera_metricas_dark.png" alt="Cartera FTMO: rentabilidad mensual, total por año y métricas por estrategia">
 
@@ -63,22 +66,22 @@ El objetivo es no acercarse a los límites de FTMO (−5 % diario y −10 % tota
   <img src="docs/cartera_montecarlo_light.png" alt="Simulación de Montecarlo: abanico a un año, drawdown máximo y probabilidad de aprobar FTMO según el riesgo">
 </picture>
 
-La serie diaria de las 6 estrategias propias se remuestrea por bloques de 10 días (conservando las rachas perdedoras y la volatilidad agrupada) para generar **10.000 trayectorias posibles** desde el balance inicial, con la gestión de riesgo descrita arriba.
+La serie diaria de las 5 estrategias propias se remuestrea por bloques de 10 días (conservando las rachas perdedoras y la volatilidad agrupada) para generar **10.000 trayectorias posibles** desde el balance inicial, con la gestión de riesgo descrita arriba.
 
 Un backtest siempre es optimista, así que la simulación se repite conservando solo una parte de su ganancia media. **El caso base es el 50 %**, el que muestran los gráficos.
 
 | Ganancia del backtest que se conserva | Aprueba las dos fases | Toca el corte total | Mediana para aprobar | Aprueba en un año |
 |---|---|---|---|---|
-| 100 % | > 99,9 % | < 0,1 % | 158 días | 84 % |
-| 75 % | 99,9 % | < 0,1 % | 209 días | 63 % |
-| **50 % (base)** | **96,1 %** | **0,1 %** | **306 días** | **38 %** |
-| 25 % | 66,0 % | 3,6 % | 419 días | 18 % |
+| 100 % | > 99,9 % | < 0,1 % | 182 días | 75 % |
+| 75 % | 99,8 % | < 0,1 % | 241 días | 53 % |
+| **50 % (base)** | **94,7 %** | **0,1 %** | **346 días** | **30 %** |
+| 25 % | 63,4 % | 2,3 % | 466 días | 14 % |
 
 Días de trading. Cada fase (+10 % y +5 %) tiene un máximo de 1.000 días: FTMO no pone límite, pero la trayectoria que no acaba en ese plazo cuenta como no aprobada.
 
-En el caso base, la rentabilidad mediana a un año es del **+11,1 %**, con un **84 %** de años positivos y un drawdown máximo mediano del **−5,4 %** (−9,5 % en el 5 % peor). Subir el riesgo al 1,20 % por operación baja la mediana a 174 días, pero multiplica las veces que se toca el corte total (del 0,1 % al 6,5 %).
+En el caso base, la rentabilidad mediana a un año es del **+9,5 %**, con un **83 %** de años positivos y un drawdown máximo mediano del **−5,1 %** (−8,8 % en el 5 % peor). Subir el riesgo al 1,20 % por operación baja la mediana a 193 días, pero multiplica las veces que se toca el corte total (del 0,1 % al 5,6 %).
 
-*Limitaciones: la simulación solo puede ser tan buena como el backtest que remuestrea. Usa cierres diarios, así que no ve las caídas intradía que se recuperan antes del cierre: la probabilidad real de tocar un corte es algo mayor.*
+*Limitaciones: la simulación solo puede ser tan buena como el backtest que remuestrea. Usa cierres diarios, así que no ve las caídas intradía que se recuperan antes del cierre: la probabilidad real de tocar un corte es algo mayor. Tampoco tiene en cuenta el lote mínimo de 0,01: en una cuenta de 10.000 $, cuando el riesgo está recortado, algunas operaciones (sobre todo en BTC) arriesgan más de lo previsto. Repitiendo el cálculo con lotes reales, el caso base baja menos de un punto y el corte total sube del 0,1 % al 0,4 %.*
 
 ---
 
@@ -146,7 +149,7 @@ flowchart LR
 | Donchian BTC | 58,6 | 30,2 | 1,9 | 0,53 | 57 % | 6/7 | 50,3 | 8,4 |
 | **Cartera** | **257,2** | **21,3** | **12,1** | **1,44** | **65 %** | **7/7** | **156,6** | **100,6** |
 
-La correlación diaria entre los tres componentes es ≤ 0,07, por eso el drawdown de la cartera (21 R) es menor que el del oro o el BTC por separado.
+La correlación diaria entre los tres componentes es ≤ 0,07, por eso el drawdown de la cartera (21 R) es menor que el del oro o el BTC por separado. La Donchian de oro está en pausa en la cuenta real por el lote mínimo, no por sus resultados.
 
 ![Cartera Donchian: equity, drawdown, R por año y correlación diaria (gris = validación)](informes/cartera_donchian.png)
 
@@ -240,6 +243,7 @@ Quant_Research/
 ## ⚠️ Limitaciones conocidas
 
 - Velas M5, no ticks: la ejecución dentro de la vela es aproximada (el backtest de la cartera en MT5 usa OHLC de 1 minuto, tampoco ticks reales).
+- El backtest de MT5 deja crecer el balance de 10.000 $ a unos 55.000 $, así que apenas muestra el efecto del lote mínimo que sí tiene una cuenta de 10.000 $.
 - Los costes se modelan a partir del export de un solo bróker; otros brókers pueden diferir.
 - Una única fuente de datos: falta un holdout independiente (Dukascopy).
 - Los Expert Advisors de MQL5 están en un repositorio privado.

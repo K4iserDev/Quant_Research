@@ -51,7 +51,7 @@ for nombre, t in TEMAS.items():
     ax, ax2 = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
 
     fig.text(0.09, 0.945, "Cartera FTMO · equity acumulada", color=t["ink"], fontsize=17, fontweight="bold")
-    fig.text(0.09, 0.905, f"6 estrategias propias · riesgo base 0,60 % · sin interés compuesto · "
+    fig.text(0.09, 0.905, f"5 estrategias propias · riesgo base 0,60 % · sin interés compuesto · "
                           f"backtest MT5 {r.index[0]:%m/%Y}–{r.index[-1]:%m/%Y}",
              color=t["ink2"], fontsize=11)
     x0 = 0.09
