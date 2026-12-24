@@ -45,9 +45,9 @@ The goal is to stay away from FTMO's limits (−5 % daily and −10 % total) eve
 | **Daily stop** | −4 %, before FTMO's limit |
 | **Total stop** | −9 %, before FTMO's limit |
 
-**External components:** the account also runs 4 commercial EAs with their own position sizing. They are not own strategies: their results are not mixed with the ones in this repository, and the drawdown cuts do not apply to them.
+**External components:** the account also runs 4 commercial EAs with their own position sizing. They are not own strategies: their results are always shown separately ([full account](#full-account)), and the drawdown cuts do not apply to them.
 
-*The Monte Carlo on this page applies the drawdown cuts and the own stops, with the own strategies only.*
+*The main Monte Carlo applies the drawdown cuts and the own stops, with the own strategies only.*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
@@ -84,6 +84,23 @@ In the base case, the median one-year return is **+9.5 %**, with **83 %** positi
 
 *Caveats: the simulation can only be as good as the backtest it resamples. It uses daily closes, so intraday drops that recover before the close are not seen: the real chance of hitting a stop is somewhat higher. It also ignores the 0.01 lot minimum: on a $10,000 account, when risk has been cut, some trades (mostly BTC) risk more than planned. Repeating the calculation with real lot sizes, the base case drops by less than one point and total stop hits rise from 0.1 % to 0.4 %.*
 
+<a id="full-account"></a>
+
+### Full account: own strategies and external components
+
+The live account also runs the 4 external components. This table separates both parts, with the same method and from $10,000, but with real lot sizes and only since February 2021, when data for all of them is available. That is why the own-strategies row does not match the table above.
+
+| | Profit kept | Passes both phases | Hits the total stop | Median to pass |
+|---|---|---|---|---|
+| **5 own strategies only** | 50 % | 92.1 % | 0.8 % | 373 days |
+| | 25 % | 59.8 % | 7.2 % | 483 days |
+| **Own + 4 external** | 50 % | 99.8 % | 0.2 % | 172 days |
+| | 25 % | 90.5 % | 8.3 % | 294 days |
+
+**The improvement depends on the external components having a real edge.** If they made nothing and the own strategies kept 50 %, the account would pass 74.1 % of the time and hit the total stop 24.9 %: worse than with the own strategies alone.
+
+*Caveats: the external components were chosen looking at this same period, two of their four backtests do not use real ticks, and only closed results are counted, without floating losses. The code for this calculation is not published.*
+
 ---
 
 ## 📊 Data & cost model
@@ -91,8 +108,8 @@ In the base case, the median one-year return is **+9.5 %**, with **83 %** positi
 |                                    |                                                                                                  |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------ |
 | **Source**                   | MetaTrader 5 exports (broker server time, NY+7)                                                  |
-| **Timeframe**                | M5 candles                                                                                       |
-| **Markets**                  | XAUUSD, XAGUSD, USDJPY and JPY crosses, BTCUSD, US500, USTEC, DE40                               |
+| **Timeframe**                | M5 candles (M1 for oil)                                                                                       |
+| **Markets**                  | XAUUSD, XAGUSD, USDJPY and JPY crosses, BTCUSD, US500, USTEC, DE40, USOIL                               |
 | **Development / Validation** | 2020–2023 / 2024–2026 (validation never used for tuning)                                       |
 | **Costs**                    | Spread with a realistic floor (the export underestimates it) + slippage + commission, per symbol |
 | **Swaps**                    | Overnight swap per night with the triple-swap day (Wednesday, Friday for crypto)                 |
@@ -153,6 +170,32 @@ flowchart LR
 Daily correlation between the three components is ≤ 0.07, so the portfolio drawdown (21 R) is lower than that of gold or BTC alone. Gold Donchian is paused on the live account because of the lot minimum, not because of its results.
 
 ![Donchian portfolio: equity, drawdown, R per year and daily correlation (grey = validation)](informes/cartera_donchian.png)
+
+### Reconstructed external component: oil swing breakout
+
+**This is not an own idea.** One of the external components of the account is a commercial oil EA. I reverse-engineered three of its strategies in Python, using only the trades of its backtest and the candles, without opening the program. It is an approximation: **the account trades the original component, not this replica**.
+
+The logic is in [`estrategias/ruptura_giros_petroleo.py`](estrategias/ruptura_giros_petroleo.py). **The exact parameters are not published**, because they belong to a product on sale: the code ships with made-up example values, and the results in this table do not come from them.
+
+In short, it marks the last swing high and low on multi-hour candles, places stop orders near those levels and closes before major news and the weekend.
+
+| | A | B | C |
+|---|---|---|---|
+| Original entries reproduced | 111 of 111 | 86 of 90 | 51 of 52 |
+| Extra entries | 0 | 23 | 2 |
+| Trades (2021–2026) | 116 | 113 | 54 |
+| Average per trade | +0.45 % | +0.47 % | +1.31 % |
+| PF | 2.60 | 3.17 | 3.05 |
+| PF with $0.12 more spread | 2.39 | 1.54 | 2.41 |
+| Median PF with random entries and the same exits | 0.95 | 0.88 | 0.87 |
+
+**Why these figures are doubtful:**
+- **Probable overfitting.** The parameters come optimized over almost the whole period, and these 3 strategies were picked out of many more, so there is no clean validation. Since July 2026, already outside the optimization, B and C stay at a PF of 1.1, and A only has 8 trades.
+- **The Brent test is not convincing.** Strategy A, unchanged, gets a PF of 1.31 on Brent (94 trades, t 1.0), against 2.84 on WTI over the same dates.
+- **B is fragile.** With half the minimum entry distance, its PF drops to 1.21.
+- **Missing costs and data.** It does not include swap, nor trades between September and mid-December 2023, because candles are missing from the history.
+
+The entries do add value: none of 200 random runs matched the average of any of the three. Even so, because of the overfitting risk, the replica is not used on the account.
 
 <a id="lucidflex"></a>
 
@@ -229,7 +272,7 @@ Quant_Research/
 │   ├── investigacion_*.ipynb   # research: variants and controls
 │   └── informe_*.ipynb         # final report of each strategy
 ├── informes/             # figures and test log
-├── data/                 # market data (git-ignored, see data/README.md)
+├── data/                 # market data (git-ignored, except the news calendar; see data/README.md)
 ├── revision/             # review template; live trades are git-ignored
 └── requirements.txt
 ```

@@ -44,9 +44,9 @@ El objetivo es no acercarse a los límites de FTMO (−5 % diario y −10 % tota
 | **Corte diario** | −4 %, antes del límite de FTMO |
 | **Corte total** | −9 %, antes del límite de FTMO |
 
-**Componentes externos:** la cuenta incluye además 4 EAs comerciales con su propia gestión de lote. No son estrategias propias: sus resultados no se mezclan con los de este repositorio, y los recortes por pérdidas no les afectan.
+**Componentes externos:** la cuenta incluye además 4 EAs comerciales con su propia gestión de lote. No son estrategias propias: sus resultados van siempre aparte ([cuenta completa](#cuenta-completa)), y los recortes por pérdidas no les afectan.
 
-*El Montecarlo de esta página aplica los recortes por pérdidas y los cortes propios, solo con las estrategias propias.*
+*El Montecarlo principal aplica los recortes por pérdidas y los cortes propios, solo con las estrategias propias.*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
@@ -83,6 +83,23 @@ En el caso base, la rentabilidad mediana a un año es del **+9,5 %**, con un **8
 
 *Limitaciones: la simulación solo puede ser tan buena como el backtest que remuestrea. Usa cierres diarios, así que no ve las caídas intradía que se recuperan antes del cierre: la probabilidad real de tocar un corte es algo mayor. Tampoco tiene en cuenta el lote mínimo de 0,01: en una cuenta de 10.000 $, cuando el riesgo está recortado, algunas operaciones (sobre todo en BTC) arriesgan más de lo previsto. Repitiendo el cálculo con lotes reales, el caso base baja menos de un punto y el corte total sube del 0,1 % al 0,4 %.*
 
+<a id="cuenta-completa"></a>
+
+### Cuenta completa: estrategias propias y componentes externos
+
+La cuenta real también opera los 4 componentes externos. Esta tabla separa las dos partes, con el mismo método y desde 10.000 $, pero con lotes reales y solo desde febrero de 2021, cuando ya hay datos de todos. Por eso la fila de las propias no coincide con la tabla de arriba.
+
+| | Ganancia que se conserva | Aprueba las dos fases | Toca el corte total | Mediana para aprobar |
+|---|---|---|---|---|
+| **Solo las 5 propias** | 50 % | 92,1 % | 0,8 % | 373 días |
+| | 25 % | 59,8 % | 7,2 % | 483 días |
+| **Propias + 4 externos** | 50 % | 99,8 % | 0,2 % | 172 días |
+| | 25 % | 90,5 % | 8,3 % | 294 días |
+
+**La mejora depende de que los externos tengan ventaja real.** Si no ganaran nada y las propias conservaran el 50 %, la cuenta aprobaría el 74,1 % de las veces y tocaría el corte total el 24,9 %: peor que solo con las propias.
+
+*Limitaciones: los externos se eligieron viendo este mismo periodo, dos de sus cuatro backtests no usan ticks reales y solo se cuentan resultados cerrados, sin la pérdida flotante. El código de este cálculo no se publica.*
+
 ---
 
 ## 📊 Datos y modelo de costes
@@ -90,8 +107,8 @@ En el caso base, la rentabilidad mediana a un año es del **+9,5 %**, con un **8
 | | |
 |---|---|
 | **Fuente** | Exportaciones de MetaTrader 5 (hora del servidor del bróker, NY+7) |
-| **Timeframe** | Velas M5 |
-| **Mercados** | XAUUSD, XAGUSD, USDJPY y cruces del yen, BTCUSD, US500, USTEC, DE40 |
+| **Timeframe** | Velas M5 (M1 en petróleo) |
+| **Mercados** | XAUUSD, XAGUSD, USDJPY y cruces del yen, BTCUSD, US500, USTEC, DE40, USOIL |
 | **Desarrollo / Validación** | 2020–2023 / 2024–2026 (la validación nunca se usa para ajustar) |
 | **Costes** | Spread con un mínimo realista (el export lo subestima) + slippage + comisión, por símbolo |
 | **Swaps** | Swap por noche con el día de swap triple (miércoles; viernes en cripto) |
@@ -152,6 +169,32 @@ flowchart LR
 La correlación diaria entre los tres componentes es ≤ 0,07, por eso el drawdown de la cartera (21 R) es menor que el del oro o el BTC por separado. La Donchian de oro está en pausa en la cuenta real por el lote mínimo, no por sus resultados.
 
 ![Cartera Donchian: equity, drawdown, R por año y correlación diaria (gris = validación)](informes/cartera_donchian.png)
+
+### Componente externo reconstruido: ruptura de giros en petróleo
+
+**No es una idea propia.** Uno de los componentes externos de la cuenta es un EA comercial de petróleo. Con ingeniería inversa reconstruí en Python tres de sus estrategias, a partir solo de las operaciones de su backtest y de las velas, sin abrir el programa. Es una aproximación: **la cuenta opera el componente original, no esta réplica**.
+
+La lógica está en [`estrategias/ruptura_giros_petroleo.py`](estrategias/ruptura_giros_petroleo.py). **Los parámetros exactos no se publican**, porque son de un producto a la venta: el código trae valores de ejemplo inventados, y los resultados de esta tabla no salen de ellos.
+
+En resumen, marca el último máximo y mínimo de giro en velas de varias horas, pone órdenes stop cerca de esos niveles y cierra antes de las noticias importantes y del fin de semana.
+
+| | A | B | C |
+|---|---|---|---|
+| Entradas del original que reproduce | 111 de 111 | 86 de 90 | 51 de 52 |
+| Entradas de más | 0 | 23 | 2 |
+| Operaciones (2021–2026) | 116 | 113 | 54 |
+| Media por operación | +0,45 % | +0,47 % | +1,31 % |
+| PF | 2,60 | 3,17 | 3,05 |
+| PF con 0,12 $ más de spread | 2,39 | 1,54 | 2,41 |
+| PF mediano con entradas al azar y las mismas salidas | 0,95 | 0,88 | 0,87 |
+
+**Lo que hace dudar de estas cifras:**
+- **Sobreajuste probable.** Los parámetros vienen optimizados sobre casi todo el periodo y estas 3 estrategias se eligieron entre muchas más, así que no hay una validación limpia. Desde julio de 2026, ya fuera de la optimización, la B y la C se quedan en un PF de 1,1, y la A solo tiene 8 operaciones.
+- **La prueba en Brent no convence.** La A, sin cambiar nada, da un PF de 1,31 en el Brent (94 operaciones, t 1,0), frente a 2,84 en el WTI en las mismas fechas.
+- **La B es frágil.** Con la mitad de la distancia mínima de entrada, el PF baja a 1,21.
+- **Faltan costes y datos.** No incluye el swap ni operaciones entre septiembre y mediados de diciembre de 2023, porque al histórico le faltan velas.
+
+Las entradas sí aportan: ninguna de 200 tandas al azar igualó la media de ninguna de las tres. Aun así, por el riesgo de sobreajuste, la réplica no se usa en la cuenta.
 
 <a id="lucidflex"></a>
 
@@ -228,7 +271,7 @@ Quant_Research/
 │   ├── investigacion_*.ipynb   # investigación: variantes y controles
 │   └── informe_*.ipynb         # informe final de cada estrategia
 ├── informes/             # gráficos y registro de pruebas
-├── data/                 # datos de mercado (ignorados por git, ver data/README.md)
+├── data/                 # datos de mercado (ignorados por git, salvo el calendario de noticias; ver data/README.md)
 ├── revision/             # plantilla de la revisión; las operaciones reales están ignoradas por git
 └── requirements.txt
 ```

@@ -39,6 +39,7 @@ SPECS = {
                "swap_l": -10.637, "swap_s": 4.401},
     "USTEC":  {"punto": 0.01,  "suelo": 1.00,  "slippage": 0.50},   # Nasdaq (FTMO: US100.cash)
     "DE40":   {"punto": 0.01,  "suelo": 1.20,  "slippage": 0.50},   # DAX (FTMO: GER40.cash)
+    "USOIL":  {"punto": 0.001, "suelo": 0.03,  "slippage": 0.0},    # petróleo WTI (FTMO: USOIL.cash)
 }
 
 
@@ -97,12 +98,13 @@ def cargar(simbolo: str, tf: str) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    for csv in sorted(RAW.glob("*_M5_*.csv")):                         # todos los exports de MT5 en data/raw
-        simbolo = csv.name.split("_")[0]
+    for csv in sorted([*RAW.glob("*_M5_*.csv"), *RAW.glob("*_M1_*.csv")]):   # todos los exports de MT5 en data/raw
+        simbolo, tf = csv.name.split("_")[:2]
+        simbolo = simbolo.removesuffix(".cash")
         if simbolo not in SPECS:
             print(f"{simbolo}: sin especificaciones en SPECS, se omite")
             continue
-        df, inf = preparar(simbolo, "M5", csv)
-        print(f"{simbolo:7s} {inf['inicio']:%Y-%m-%d} → {inf['fin']:%Y-%m-%d} | velas {inf['velas']} | "
+        df, inf = preparar(simbolo, tf, csv)
+        print(f"{simbolo:7s} {tf} {inf['inicio']:%Y-%m-%d} → {inf['fin']:%Y-%m-%d} | velas {inf['velas']} | "
               f"duplicados {inf['duplicados']} | spread 0: {inf['spread_cero_%']} % | "
               f"coste medio {df['coste'].mean():.4f}")
