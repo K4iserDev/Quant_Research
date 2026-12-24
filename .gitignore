@@ -25,3 +25,6 @@ mql5/
 # Archivos del sistema
 .DS_Store
 Thumbs.db
+# Revisión real frente a backtest: operaciones e informes de la cuenta (privados)
+revision/*
+!revision/config_ejemplo.json

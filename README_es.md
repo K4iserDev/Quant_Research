@@ -219,11 +219,13 @@ Quant_Research/
 │   └── graficos.py       # gráficos estándar de los informes
 ├── estrategias/          # un fichero por estrategia (simulación vela a vela)
 ├── herramientas/         # conversor Dukascopy → MT5 y gráficos del README (equity, métricas, Montecarlo)
+│                         # y revisión real frente a backtest
 ├── notebooks/
 │   ├── investigacion_*.ipynb   # investigación: variantes y controles
 │   └── informe_*.ipynb         # informe final de cada estrategia
 ├── informes/             # gráficos y registro de pruebas
 ├── data/                 # datos de mercado (ignorados por git, ver data/README.md)
+├── revision/             # plantilla de la revisión; las operaciones reales están ignoradas por git
 └── requirements.txt
 ```
 
@@ -240,6 +242,23 @@ Quant_Research/
 - Los costes se modelan a partir del export de un solo bróker; otros brókers pueden diferir.
 - Una única fuente de datos: falta un holdout independiente (Dukascopy).
 - Los Expert Advisors de MQL5 están en un repositorio privado.
+
+## 🔍 Revisión real frente a backtest
+
+`herramientas/revision_backtest.py` cruza las operaciones reales (MT5 y NinjaTrader 8) con el backtest de cada estrategia y avisa de las que se desvían:
+
+- **Rendimiento:** compara E[R], PF, winrate y DD reales con 5.000 muestras del backtest con el mismo número de operaciones, para separar la mala suerte normal de un problema.
+- **Frecuencia:** avisa si faltan o sobran operaciones, que suele ser un fallo de ejecución.
+- **Mismo periodo:** si el backtest cubre las fechas reales, compara operaciones y R de ese tramo.
+
+Cada estrategia queda como OK, VIGILAR, DESVÍO o POCAS OPS (menos de 10 operaciones reales).
+
+```bash
+# En el equipo con MT5 abierto (pip install MetaTrader5)
+python herramientas/exportar_mt5_real.py revision/datos/mt5_real.csv 2026-01-01
+# Copia revision/config_ejemplo.json como revision/config_revision.json y rellénalo
+python herramientas/revision_backtest.py revision/config_revision.json
+```
 
 ## 🛣️ Hoja de ruta
 

@@ -220,11 +220,13 @@ Quant_Research/
 │   └── graficos.py       # standard report charts
 ├── estrategias/          # one file per strategy (bar-by-bar simulation)
 ├── herramientas/         # Dukascopy → MT5 converter and README charts (equity, metrics, Monte Carlo)
+│                         # and live vs backtest review
 ├── notebooks/
 │   ├── investigacion_*.ipynb   # research: variants and controls
 │   └── informe_*.ipynb         # final report of each strategy
 ├── informes/             # figures and test log
 ├── data/                 # market data (git-ignored, see data/README.md)
+├── revision/             # review template; live trades are git-ignored
 └── requirements.txt
 ```
 
@@ -241,6 +243,23 @@ Quant_Research/
 - Costs are modelled from one broker's export; other brokers may differ.
 - A single data source: an independent holdout (Dukascopy) is still pending.
 - The MQL5 Expert Advisors are kept in a private repository.
+
+## 🔍 Live vs backtest review
+
+`herramientas/revision_backtest.py` matches live trades (MT5 and NinjaTrader 8) with the backtest of each strategy and flags the ones that deviate:
+
+- **Performance:** compares live E[R], PF, win rate and DD with 5,000 backtest samples of the same number of trades, to tell normal bad luck from a problem.
+- **Frequency:** flags missing or extra trades, usually an execution failure.
+- **Same period:** if the backtest covers the live dates, it compares trades and R over that stretch.
+
+Each strategy is marked OK, VIGILAR (watch), DESVÍO (deviation) or POCAS OPS (fewer than 10 live trades).
+
+```bash
+# On the machine with MT5 open (pip install MetaTrader5)
+python herramientas/exportar_mt5_real.py revision/datos/mt5_real.csv 2026-01-01
+# Copy revision/config_ejemplo.json to revision/config_revision.json and fill it in
+python herramientas/revision_backtest.py revision/config_revision.json
+```
 
 ## 🛣️ Roadmap
 

@@ -1,0 +1,23 @@
+{
+  "_ayuda": "Copia este archivo como config_revision.json y rellénalo. 'comentario', 'simbolo' y 'estrategia' son regex; 'magic', un número o una lista. Rutas absolutas o relativas a esta carpeta.",
+  "desde": "2026-01-01",
+  "hasta": null,
+  "fuentes_real": {
+    "mt5": { "archivo": "datos/mt5_real.csv", "tipo": "real_mt5" },
+    "nt8": { "archivo": "datos/nt8_real.csv", "tipo": "nt8" }
+  },
+  "estrategias": {
+    "Estrategia A (MT5, por comentario)": {
+      "backtest": { "archivo": "backtests/informe_mt5.html", "comentario": "_EstrategiaA$" },
+      "real": { "fuente": "mt5", "comentario": "_EstrategiaA$" }
+    },
+    "Estrategia B (MT5, por magic)": {
+      "backtest": { "archivo": "backtests/informe_b.html" },
+      "real": { "fuente": "mt5", "magic": null }
+    },
+    "Estrategia C (NinjaTrader 8)": {
+      "backtest": { "archivo": "backtests/nt8_backtest.csv" },
+      "real": { "fuente": "nt8", "estrategia": "EstrategiaC" }
+    }
+  }
+}
