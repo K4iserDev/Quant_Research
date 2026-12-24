@@ -1,6 +1,7 @@
-"""Range Breakout USDJPY v2 (réplica de Cartera_10_FTMO v2.23, bloque 6).
+"""Range Breakout USDJPY v2 (réplica de la cartera FTMO, EA v3.11).
 Rango: máximo/mínimo de 03:00 a 06:00 servidor. A las 06:00, de lunes a viernes, si rango <= 0,6 % del precio:
 Buy Stop en el máximo (SL en el mínimo) y Sell Stop en el mínimo (SL en el máximo), OCO, 1 operación al día.
+Las ventas van al 50 % del riesgo: su R_neto cuenta la mitad (R_bruto y coste_R quedan sin ponderar).
 Sin TP. A las 20:55 se cierra la posición y se borra la orden. No pasa la noche (sin swap).
 Simulación en M5: peor caso intrabarra (si en la vela de entrada también se toca el SL, cuenta el SL;
 si en una vela se tocan ambos lados, se entra por el más cercano a la apertura y se cuenta como pérdida)."""
@@ -15,13 +16,14 @@ from core.motor import COLUMNAS, resumen, atr_diario, rango_verdadero
 RANGO_INI, RANGO_FIN, SALIDA = "03:00", "06:00", "20:55"
 MAX_RANGO_PCT = 0.6
 MAX_SPREAD = 0.030                      # 30 puntos (0,030 JPY) a las 06:00
+PESOS = {"compra": 1.0, "venta": 0.5}   # riesgo de cada lado (1 = riesgo completo)
 
 
 def simular(df: pd.DataFrame, nombre="Range Breakout JPY", simbolo="USDJPY", rango_ini=RANGO_INI,
             rango_fin=RANGO_FIN, salida=SALIDA, max_rango_pct=MAX_RANGO_PCT, lados=("compra", "venta"),
             aleatorio=None, tp=None, tendencia=None, confirmar=False, retest=False,
             min_rango_atr=None, be=None, trail=None, max_compresion=None, corte=None,
-            mtf=None, max_spread=MAX_SPREAD) -> pd.DataFrame:
+            mtf=None, max_spread=MAX_SPREAD, pesos=PESOS) -> pd.DataFrame:
     """aleatorio: None (reglas reales) o np.random.Generator -> dirección al azar con la misma entrada (control).
     tp: None (sin TP, real) o múltiplo del riesgo (p. ej. 2 = TP a 2R). Si en una vela se tocan SL y TP, cuenta el SL.
     tendencia: None (real) o N días -> si el cierre de ayer está por encima de su media de N días solo compra;
@@ -38,7 +40,8 @@ def simular(df: pd.DataFrame, nombre="Range Breakout JPY", simbolo="USDJPY", ran
     corte: None (real) o "HH:MM" -> si a esa hora no se ha activado ninguna orden, se borran (no hay operación).
     mtf: None (real) o (timeframe, n), p. ej. ("1h", 50) -> a las 06:00, si el último cierre COMPLETO de ese
          timeframe está por encima de su EMA(n) solo compra; si está por debajo, solo vende.
-    max_spread: spread máximo a las 06:00 en precio (0,030 = 3 pips en USDJPY); None = sin filtro (otros símbolos)."""
+    max_spread: spread máximo a las 06:00 en precio (0,030 = 3 pips en USDJPY); None = sin filtro (otros símbolos).
+    pesos: riesgo de cada lado, aplicado a R_neto (real: ventas al 50 %); None = los dos lados al 100 %."""
     filas = []
     alcista = None
     if tendencia:
@@ -174,8 +177,9 @@ def simular(df: pd.DataFrame, nombre="Range Breakout JPY", simbolo="USDJPY", ran
 
         R_bruto = sg * (p_sal - ent) / riesgo
         coste_R = coste / riesgo
+        peso = pesos[lado] if pesos else 1.0                           # riesgo reducido en ese lado
         filas.append([nombre, simbolo, lado, s.index[i_ent], ent, sl0, s.index[i_sal], p_sal,
-                      riesgo, R_bruto, coste_R, R_bruto - coste_R, motivo])
+                      riesgo, R_bruto, coste_R, (R_bruto - coste_R) * peso, motivo])
     return pd.DataFrame(filas, columns=COLUMNAS)
 
 
