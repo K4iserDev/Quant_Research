@@ -37,7 +37,7 @@ The goal is to stay away from FTMO's limits (−5 % daily and −10 % total) eve
 |---|---|
 | **Base risk** | 0.6 % per trade, adjusted with a different weight for each strategy |
 | **Drawdown cuts** | Half the risk after losing 2 % and a quarter after losing 4 %, measured on the initial balance |
-| **Max open risk** | 3.5 % |
+| **Max open risk** | 3.5 % across the positions of the own strategies |
 | **Daily stop** | −4 %, before FTMO's limit |
 | **Total stop** | −9 %, before FTMO's limit |
 

@@ -36,7 +36,7 @@ El objetivo es no acercarse a los límites de FTMO (−5 % diario y −10 % tota
 |---|---|
 | **Riesgo base** | 0,6 % por operación, ajustado con un peso distinto para cada estrategia |
 | **Recorte por pérdidas** | La mitad del riesgo al perder un 2 % y una cuarta parte al perder un 4 %, sobre el balance inicial |
-| **Riesgo abierto máximo** | 3,5 % |
+| **Riesgo abierto máximo** | 3,5 % entre las posiciones de las estrategias propias |
 | **Corte diario** | −4 %, antes del límite de FTMO |
 | **Corte total** | −9 %, antes del límite de FTMO |
 
