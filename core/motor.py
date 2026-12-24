@@ -48,6 +48,12 @@ def diario(trades: pd.DataFrame) -> pd.Series:
     return trades.groupby(trades["t_salida"].dt.normalize())["R_neto"].sum()
 
 
+def drawdown(equity: pd.Series) -> pd.Series:
+    """Caída desde el máximo anterior (0 o negativa). El saldo inicial, 0, también cuenta como máximo: si la primera
+    operación pierde, esa pérdida ya es drawdown."""
+    return equity - equity.cummax().clip(lower=0)
+
+
 def resumen(trades: pd.DataFrame) -> dict:
     """Métricas básicas de una lista de operaciones en formato común."""
     R = trades["R_neto"]
@@ -60,7 +66,7 @@ def resumen(trades: pd.DataFrame) -> dict:
         "win_rate_%": round((R > 0).mean() * 100, 1),
         "PF": round(R[R > 0].sum() / -R[R < 0].sum(), 2),
         "total_R": round(R.sum(), 1),
-        "max_DD_R": round((eq.cummax() - eq).max(), 1),
+        "max_DD_R": round(-drawdown(eq).min(), 1),
         "R_por_año": R.groupby(trades.t_salida.dt.year).sum().round(1).to_dict(),
     }
 

@@ -2,6 +2,8 @@
 
 *[Read in English](README.md)*
 
+[![tests](https://github.com/K4iserDev/trading-bots-portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/K4iserDev/trading-bots-portfolio/actions/workflows/tests.yml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green?style=flat)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white)
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logo=numpy&logoColor=white)
@@ -147,7 +149,15 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Los datos de mercado no se incluyen (ver [`data/README.md`](data/README.md)). Exporta velas M5 desde MetaTrader 5 a `data/raw/` y después:
+**Pruébalo sin datos de mercado:**
+
+```bash
+python demo.py
+```
+
+En menos de un minuto pasa un robot por dos años de velas **inventadas**, lo compara con el azar y guarda un gráfico en `demo.png`. El resultado no dice nada del robot: el mercado de la demo se mueve al azar y ahí no hay ventaja que encontrar.
+
+**Con datos reales.** No se incluyen (ver [`data/README.md`](data/README.md)). Exporta velas M5 desde MetaTrader 5 a `data/raw/` y después:
 
 ```bash
 python -m core.datos                  # valida los CSV, aplica costes y genera data/*.parquet
@@ -155,6 +165,13 @@ python -m estrategias.donchian_oro    # ejecuta una estrategia e imprime su resu
 ```
 
 Los cuadernos están en `1_investigacion/` y `2_validacion/`.
+
+**Tests.** Comprueban con casos calculados a mano los stops, los costes, los swaps, el peor caso dentro de la vela, las métricas y el Montecarlo. GitHub los ejecuta con cada cambio:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
 
 ## 🗂️ Estructura del proyecto
 
@@ -171,14 +188,18 @@ trading-bots-portfolio/
 │   ├── datos.py          # carga de CSV de MT5, control de calidad y modelo de costes por símbolo
 │   ├── motor.py          # formato común de operaciones, ADX, swaps y métricas
 │   ├── giros.py          # piezas comunes de las réplicas de ruptura de giros
+│   ├── montecarlo.py     # simulación del challenge de FTMO
 │   ├── stats.py          # control al azar, permutación de velas, MCPT e IC por bootstrap
 │   ├── lab.py            # registro de pruebas y umbral de Bonferroni
 │   └── graficos.py       # gráficos estándar de los informes
 ├── herramientas/         # conversor Dukascopy → MT5, gráficos del README y revisión real frente a backtest
+├── tests/                # casos con respuesta conocida, se ejecutan solos en GitHub
 ├── revision/             # plantilla de la revisión; las operaciones reales están ignoradas por git
 ├── data/                 # datos de mercado (ignorados por git, salvo el calendario de noticias; ver data/README.md)
 ├── docs/                 # detalle en español (es/) e inglés (en/) y gráficos del README
-└── requirements.txt
+├── demo.py               # un robot sobre velas inventadas, sin datos de mercado
+├── requirements.txt      # y requirements-dev.txt para los tests
+└── LICENSE
 ```
 
 ## 🛣️ Hoja de ruta
@@ -187,6 +208,12 @@ trading-bots-portfolio/
 - [ ] Mismo formato de salida y controles en todas las estrategias
 - [ ] Comparación con MT5 y ticks reales para todas las estrategias
 - [ ] Reconstruir en Python la cartera FTMO con los mismos controles, salvo Gotobi post-fixing, cuyas reglas no se publican
+
+## 📄 Licencia
+
+[MIT](LICENSE): puedes usar, cambiar y compartir el código si mantienes el aviso de autoría. Se ofrece sin garantía, y nada de lo que hay aquí es una recomendación de inversión.
+
+**Excepción:** las réplicas de los EAs comerciales (`estrategias/ruptura_giros_*.py` y `core/giros.py`) quedan fuera de la licencia. Están publicadas solo para estudiarlas y no doy permiso para reutilizarlas. La licencia tampoco cubre los EAs originales ni los datos de mercado, que son de sus dueños.
 
 ---
 

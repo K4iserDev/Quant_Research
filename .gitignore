@@ -29,3 +29,6 @@ Thumbs.db
 # Revisión real frente a backtest: operaciones e informes de la cuenta (privados)
 revision/*
 !revision/config_ejemplo.json
+
+# Gráfico que genera demo.py
+/demo.png

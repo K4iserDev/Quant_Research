@@ -16,24 +16,32 @@ Salida: docs/cartera_montecarlo_light.png y cartera_montecarlo_dark.png
 Uso: python herramientas/grafico_montecarlo.py [serie.parquet] [carpeta_salida]
 """
 import sys
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from core.montecarlo import (
+    BLOQUE,
+    CORTE_TOTAL,
+    DIAS_AÑO,
+    N,
+    OBJETIVOS,
+    SEED,
+    challenge,
+    recortar_edge,
+    trayectorias,
+)
+
 SERIE = sys.argv[1] if len(sys.argv) > 1 else "data/cartera_diaria.parquet"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "docs"
 
-N, BLOQUE, SEED = 10_000, 10, 0           # trayectorias, días por bloque, semilla
-DIAS_AÑO, HORIZONTE = 252, 1000           # un año de trading; máximo por fase (si no acaba, no aprueba)
 RIESGO_BASE = 0.60                        # % por operación con el que se generó la serie
 EDGE_BASE = 0.50                          # parte de la ganancia media del backtest que se conserva en los gráficos
 EDGES = (1.0, 0.75, 0.50, 0.25)
-OBJETIVOS = (10.0, 5.0)                   # fase 1 y verificación (% del capital inicial)
-MIN_DIAS = 4
-RECORTES = ((-2.0, 0.50), (-4.0, 0.25))   # (pérdida sobre el balance inicial, factor de riesgo)
-CORTE_DIARIO, CORTE_TOTAL = -4.0, -9.0    # cortes propios, antes de los límites de FTMO (-5 % y -10 %)
 
 TEMAS = {
     "light": dict(bg="#ffffff", ink="#191919", ink2="#666666", grid="#e7e7e7", serie="#257de0", dd="#dc3c3d",
@@ -46,59 +54,6 @@ TEMAS = {
 def es(x, d=1):
     """Número con coma decimal y signo menos tipográfico (formato español)."""
     return f"{x:.{d}f}".replace(".", ",").replace("-", "−")
-
-
-def recortar_edge(r: np.ndarray, edge: float) -> np.ndarray:
-    """Baja la media diaria hasta conservar solo 'edge' de la ganancia media; la volatilidad no cambia."""
-    return r - (1 - edge) * r.mean()
-
-
-def paso(eq: np.ndarray, x: np.ndarray) -> np.ndarray:
-    """Resultado del día con los recortes por pérdidas y el corte diario."""
-    f = np.ones_like(eq)
-    for nivel, factor in RECORTES:
-        f[eq <= nivel] = factor
-    return np.maximum(x * f, CORTE_DIARIO)
-
-
-def trayectorias(r: np.ndarray, dias: int, rng) -> np.ndarray:
-    """Equity acumulada (N x dias), remuestreando bloques consecutivos de la serie real."""
-    eq, out = np.zeros(N), np.empty((N, dias))
-    for d in range(dias):
-        if d % BLOQUE == 0:
-            ini = rng.integers(0, len(r) - BLOQUE + 1, N)
-        eq = eq + paso(eq, r[ini + d % BLOQUE])
-        out[:, d] = eq
-    return out
-
-
-def fase(r: np.ndarray, objetivo: float, rng) -> tuple[np.ndarray, np.ndarray]:
-    """Resultado de una fase por trayectoria: 1 aprueba, -1 suspende, 0 sin resolver; y días usados."""
-    eq, res, dias = np.zeros(N), np.zeros(N, int), np.full(N, HORIZONTE)
-    viva = np.ones(N, bool)
-    for d in range(HORIZONTE):
-        if d % BLOQUE == 0:
-            ini = rng.integers(0, len(r) - BLOQUE + 1, N)
-        eq = np.where(viva, eq + paso(eq, r[ini + d % BLOQUE]), eq)
-        falla = viva & (eq <= CORTE_TOTAL)
-        aprueba = viva & ~falla & (eq >= objetivo) & (d + 1 >= MIN_DIAS)
-        res[falla], res[aprueba] = -1, 1
-        dias[falla | aprueba] = d + 1
-        viva &= ~(falla | aprueba)
-        if not viva.any():
-            break
-    return res, dias
-
-
-def challenge(r: np.ndarray) -> dict:
-    """Probabilidades del challenge completo (fase 1 + verificación)."""
-    rng = np.random.default_rng(SEED)
-    r1, d1 = fase(r, OBJETIVOS[0], rng)
-    r2, d2 = fase(r, OBJETIVOS[1], rng)
-    ok = (r1 == 1) & (r2 == 1)
-    return {"total": ok.mean(), "suspende": ((r1 == -1) | ((r1 == 1) & (r2 == -1))).mean(),
-            "en_un_año": (ok & (d1 + d2 <= DIAS_AÑO)).mean(),
-            "dias_total": np.median((d1 + d2)[ok]) if ok.any() else np.nan}
 
 
 d = pd.read_parquet(SERIE)

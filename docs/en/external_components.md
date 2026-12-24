@@ -56,10 +56,11 @@ In the random tests, exits and costs are the same and only the entries change (2
 - **C is the weakest:** with $1 more spread it stops making money.
 - **D and E have less support.** The original backtest did not trade them until October 2023; anything earlier comes only from the replica.
 - No random run matched the average of any of the five. Commission is not included.
+- **B, C and D are somewhat optimistic.** In 34 trades, the same minute that triggers the entry also touches the stop, and the replica does not count it. In the worst case, their PFs drop to 2.26, 1.42 and 1.54.
 
 ## Forex (USDJPY, EURUSD and GBPUSD, 2020–2026)
 
-With commission, 0.2 pips of slippage per stop order and the worst order of prices within each minute.
+With commission, 0.2 pips of slippage per stop order and, after entry, the worst order of prices within each minute.
 
 | | Market | Trades | Average per trade | PF | PF with higher costs ⁵ | Median random PF | Random runs that match it |
 |---|---|---|---|---|---|---|---|
@@ -77,6 +78,7 @@ With commission, 0.2 pips of slippage per stop order and the worst order of pric
 
 - **C and D cannot be told apart from chance.** Most of their trades are USDJPY longs, in years when the yen fell a lot.
 - **They are the top earners of their component**, picked looking at this same period: their figures are optimistic.
+- **A is somewhat optimistic.** In 10 trades, the entry minute also touches the stop and the replica does not count it. In the worst case, its PF drops to 1.28.
 - **Missing data.** Between January and September 2021 the history has a fake spread, so that stretch does not count.
 
 ## Nasdaq (USTEC, October 2021 to 2026)

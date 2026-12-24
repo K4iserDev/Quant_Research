@@ -1,3 +1,4 @@
+# Este archivo queda fuera de la licencia MIT del proyecto (ver «Licencia» en README_es.md).
 """Ruptura de giros en petróleo (USOIL M1): reconstrucción de tres estrategias de un componente externo comercial.
 
 ORIGEN: esta lógica NO es una idea propia. Es ingeniería inversa de un EA comercial que opera en la cuenta: las reglas

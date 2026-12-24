@@ -60,7 +60,7 @@ def simular(df: pd.DataFrame, nombre="Williams", simbolo="BTCUSD", k=K, k_sl=Non
             sl = ent + riesgo if lado == "venta" else ent - riesgo
             ambos = False
         sg = 1 if lado == "compra" else -1
-        obj = ent + sg * tp * riesgo if tp else None
+        obj, sl0 = ent + sg * tp * riesgo if tp else None, sl
         p_sal, motivo, i_sal, mejor = C[-1], "cierre", len(s) - 1, ent
         for j in range(i_ent, len(s)):
             if j > i_ent:
@@ -79,7 +79,7 @@ def simular(df: pd.DataFrame, nombre="Williams", simbolo="BTCUSD", k=K, k_sl=Non
                 break
         R_bruto = sg * (p_sal - ent) / riesgo
         coste_R = s["coste"].iloc[i_ent] / riesgo
-        filas.append([nombre, simbolo, lado, s.index[i_ent], ent, sl, s.index[i_sal], p_sal,
+        filas.append([nombre, simbolo, lado, s.index[i_ent], ent, sl0, s.index[i_sal], p_sal,
                       riesgo, R_bruto, coste_R, R_bruto - coste_R, motivo])
     return pd.DataFrame(filas, columns=COLUMNAS)
 

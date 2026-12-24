@@ -56,10 +56,11 @@ En las pruebas al azar, las salidas y los costes son los mismos y solo cambian l
 - **La C es la más floja:** con 1 $ más de spread deja de ganar.
 - **La D y la E tienen menos respaldo.** El backtest original no las operó hasta octubre de 2023; lo anterior solo sale de la réplica.
 - Ninguna tanda al azar igualó la media de ninguna de las cinco. No incluye comisión.
+- **La B, la C y la D son algo optimistas.** En 34 operaciones, el mismo minuto que activa la entrada también toca el stop, y la réplica no lo cuenta. En el peor caso, sus PF bajan a 2,26, 1,42 y 1,54.
 
 ## Divisas (USDJPY, EURUSD y GBPUSD, 2020–2026)
 
-Con comisión, 0,2 pips de deslizamiento por orden stop y el peor orden de precios dentro de cada minuto.
+Con comisión, 0,2 pips de deslizamiento por orden stop y, después de entrar, el peor orden de precios dentro de cada minuto.
 
 | | Mercado | Ops | Media por operación | PF | PF con más costes ⁵ | PF mediano al azar | Tandas al azar que la igualan |
 |---|---|---|---|---|---|---|---|
@@ -77,6 +78,7 @@ Con comisión, 0,2 pips de deslizamiento por orden stop y el peor orden de preci
 
 - **La C y la D no se distinguen del azar.** La mayoría de sus operaciones son compras de USDJPY, en unos años en los que el yen cayó mucho.
 - **Son las que más ganan de su componente**, elegidas viendo este mismo periodo: sus cifras son optimistas.
+- **La A es algo optimista.** En 10 operaciones, el minuto de entrada también toca el stop y la réplica no lo cuenta. En el peor caso, su PF baja a 1,28.
 - **Faltan datos.** Entre enero y septiembre de 2021 el histórico trae un spread falso, así que ese tramo no cuenta.
 
 ## Nasdaq (USTEC, de octubre de 2021 a 2026)

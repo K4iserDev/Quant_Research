@@ -8,7 +8,7 @@ import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from core.datos import cargar, SPECS, CORTE_VALIDACION
-from core.motor import añadir_swap, diario                             # diario se reexporta para los notebooks
+from core.motor import añadir_swap, diario, drawdown                   # diario se reexporta para los notebooks
 from estrategias.donchian_oro import señales, simular
 
 CARTERA = {
@@ -50,7 +50,7 @@ def cartera_diaria(**cambios_por_estrategia) -> pd.DataFrame:
 def metricas(s: pd.Series) -> dict:
     """Métricas de una serie diaria de R."""
     eq = s.cumsum()
-    dd = (eq.cummax() - eq).max()
+    dd = -drawdown(eq).min()
     m = s.resample("ME").sum()
     y = s.groupby(s.index.year).sum()
     return {"total_R": round(s.sum(), 1), "max_DD_R": round(dd, 1), "R/DD": round(s.sum() / dd, 1),

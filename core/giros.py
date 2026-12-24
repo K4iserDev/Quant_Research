@@ -1,3 +1,4 @@
+# Este archivo queda fuera de la licencia MIT del proyecto (ver «Licencia» en README_es.md).
 """Piezas comunes de las réplicas de ruptura de giros (estrategias/ruptura_giros_*.py).
 
 Las cuatro comparten la señal: el último máximo o mínimo de giro que sigue sin romperse. Aquí están esa búsqueda, las

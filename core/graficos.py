@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from core.datos import CORTE_VALIDACION
+from core.motor import drawdown
 
 AZUL, ROJO, GRIS, VERDE = "#2563eb", "#dc2626", "#9ca3af", "#16a34a"
 PALETA = [AZUL, "#f59e0b", "#7c3aed", VERDE, ROJO, "#0891b2", "#db2777", "#65a30d", "#ea580c", "#475569"]
@@ -17,7 +18,7 @@ def equity(trades, corte_val=None, ax=None):
     """Curva de equity en R y drawdown; sombrea el tramo de validación si se indica la fecha de corte."""
     ax = ax or plt.subplots(figsize=(10, 4))[1]
     eq = trades.set_index("t_salida")["R_neto"].cumsum()
-    dd = eq - eq.cummax()
+    dd = drawdown(eq)
     ax.plot(eq.index, eq.values, color=AZUL, lw=1.6, label="Equity (R)")
     ax.fill_between(dd.index, dd.values, 0, color=ROJO, alpha=0.25, label="Drawdown (R)")
     if corte_val is not None:
@@ -69,7 +70,7 @@ def curvas(series: dict, titulo: str, corte_val=CORTE_VALIDACION, ax=None):
     fin = None
     for (nombre, s), col in zip(series.items(), cycle(PALETA)):
         eq = s.sort_index().cumsum()
-        dd = (eq.cummax() - eq).max()
+        dd = -drawdown(eq).min()
         ax.plot(eq.index, eq.values, color=col, lw=1.5,
                 label=f"{nombre}: {eq.iloc[-1]:+.0f} R · DD {dd:.0f} R · R/DD {eq.iloc[-1] / dd:.1f}")
         fin = eq.index.max() if fin is None else max(fin, eq.index.max())
@@ -94,7 +95,7 @@ def panel_cartera(D, titulo="Cartera", corte_val=CORTE_VALIDACION):
     colores = [c for c, _ in zip(cycle(PALETA), D.columns)]                  # un color por estrategia
     port = D.sum(axis=1)
     eq = port.cumsum()
-    dd = eq - eq.cummax()
+    dd = drawdown(eq)
     for c, col in zip(D.columns, colores):
         ax1.plot(D[c].cumsum(), color=col, lw=1, alpha=0.8, label=f"{c} ({D[c].sum():+.0f} R)")
     ax1.plot(eq, color="black", lw=2, label=f"Cartera ({eq.iloc[-1]:+.0f} R · DD {-dd.min():.0f} R)")

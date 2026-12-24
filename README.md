@@ -2,6 +2,8 @@
 
 *[Leer en español](README_es.md)*
 
+[![tests](https://github.com/K4iserDev/trading-bots-portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/K4iserDev/trading-bots-portfolio/actions/workflows/tests.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-green?style=flat)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white)
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logo=numpy&logoColor=white)
@@ -147,7 +149,15 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Market data is not included (see [`data/README.md`](data/README.md)). Export M5 candles from MetaTrader 5 into `data/raw/`, then:
+**Try it without market data:**
+
+```bash
+python demo.py
+```
+
+In under a minute it runs a bot on two years of **made-up** candles, compares it with chance and saves a chart to `demo.png`. The result says nothing about the bot: the demo market moves at random, so there is no edge to find.
+
+**With real data.** It is not included (see [`data/README.md`](data/README.md)). Export M5 candles from MetaTrader 5 into `data/raw/`, then:
 
 ```bash
 python -m core.datos                  # validates the CSVs, applies costs and writes data/*.parquet
@@ -155,6 +165,13 @@ python -m estrategias.donchian_oro    # runs a strategy and prints its summary
 ```
 
 The notebooks are in `1_investigacion/` and `2_validacion/`.
+
+**Tests.** They check stops, costs, swaps, the worst case within a candle, metrics and the Monte Carlo against cases worked out by hand. GitHub runs them on every change:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
 
 ## 🗂️ Project structure
 
@@ -171,14 +188,18 @@ trading-bots-portfolio/
 │   ├── datos.py          # MT5 CSV loader, data quality checks, cost model per symbol
 │   ├── motor.py          # common trade format, ADX, swaps, summary metrics
 │   ├── giros.py          # shared pieces of the swing breakout replicas
+│   ├── montecarlo.py     # FTMO challenge simulation
 │   ├── stats.py          # random-entry control, candle permutation, MCPT, bootstrap CI
 │   ├── lab.py            # test log and Bonferroni threshold
 │   └── graficos.py       # standard report charts
 ├── herramientas/         # Dukascopy → MT5 converter, README charts and live vs backtest review
+├── tests/                # cases with a known answer, run automatically on GitHub
 ├── revision/             # review template; live trades are git-ignored
 ├── data/                 # market data (git-ignored, except the news calendar; see data/README.md)
 ├── docs/                 # details in Spanish (es/) and English (en/) and README charts
-└── requirements.txt
+├── demo.py               # a bot on made-up candles, no market data needed
+├── requirements.txt      # plus requirements-dev.txt for the tests
+└── LICENSE
 ```
 
 ## 🛣️ Roadmap
@@ -187,6 +208,12 @@ trading-bots-portfolio/
 - [ ] Same output format and controls for every strategy
 - [ ] MT5 real-tick comparison for every strategy
 - [ ] Rebuild the FTMO portfolio in Python with the same controls, except Gotobi post-fixing, whose rules are not published
+
+## 📄 License
+
+[MIT](LICENSE): you may use, change and share the code as long as you keep the copyright notice. It comes with no warranty, and nothing here is investment advice.
+
+**Exception:** the replicas of the commercial EAs (`estrategias/ruptura_giros_*.py` and `core/giros.py`) are not covered by the license. They are published for study only and I give no permission to reuse them. The license does not cover the original EAs or the market data either, which belong to their owners.
 
 ---
 

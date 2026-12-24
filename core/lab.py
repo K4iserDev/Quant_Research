@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from core.motor import drawdown
 from core.stats import ic_bootstrap
 
 REGISTRO = Path(__file__).resolve().parents[1] / "1_investigacion" / "registro_pruebas.csv"
@@ -27,7 +28,7 @@ def probar(ops: pd.DataFrame, linea: str, variante: str, guardar: bool = True) -
         "t": round(R.mean() / R.std() * np.sqrt(n), 2) if n > 1 else np.nan,
         "total_R": round(R.sum(), 1),
         "sin_top1%": round(top.iloc[max(1, n // 100):].sum(), 1),
-        "max_DD_R": round((R.cumsum().cummax() - R.cumsum()).max(), 1),
+        "max_DD_R": round(-drawdown(R.cumsum()).min(), 1),
         "años_pos": f"{(años > 0).sum()}/{len(años)}",
     })
     if guardar and not _ya_registrada(fila):                          # re-ejecutar una celda no suma pruebas
