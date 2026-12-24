@@ -104,7 +104,7 @@ flowchart LR
 |---|---|---|---|---|---|---|---|
 | **Ruptura Donchian** (solo compras, filtro ADX) | XAUUSD | 310 | +0,166 | 2,19 | 0,43 | 0,01 | ⚠️ Pasa el MCPT, no el control al azar |
 | **Gotobi** (días de fixing de Tokio) | USDJPY | 280 | +0,066 | 3,74 | 0,003 ¹ | — | ✅ Fuerte y estable |
-| **Range Breakout** (rango 03:00–06:00, OCO) | USDJPY | 970 | +0,112 | 2,05 | 0,01 | 0,01 | ✅ Pasa los dos controles |
+| **Range Breakout** (rango 03:00–06:00, OCO, ventas al 50 %) | USDJPY | 970 | +0,109 | 2,47 | 0,01 | 0,01 | ✅ Pasa los dos controles |
 | **Overnight Bias ORB** (versión antigua ²) | USTEC | 543 | +0,206 | 3,26 | 0,059 | 0,01 | ⚠️ En el límite del control al azar |
 
 ¹ Control de Gotobi: la misma estrategia en el mismo número de días hábiles al azar.

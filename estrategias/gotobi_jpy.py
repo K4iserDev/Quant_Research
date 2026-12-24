@@ -1,6 +1,6 @@
-"""Gotobi USDJPY (réplica de Cartera_10_FTMO v2.23, bloque 4).
-Días gotobi (fecha de Tokio): 5, 10, 15, 20, 25 y último día del mes; si cae en fin de semana, el hábil anterior
-(la lista de festivos japoneses del EA está vacía, así que solo se ajustan los fines de semana).
+"""Gotobi USDJPY (réplica de la cartera FTMO, EA v3.11).
+Días gotobi (fecha de Tokio): 5, 10, 15, 20, 25 y último día del mes; si cae en fin de semana o festivo
+japonés, el hábil anterior.
 Entrada: compra a las 00:00 de Tokio del día gotobi (17:00/18:00 servidor del día anterior).
 Stop de emergencia: 1 × ATR(14) diario de ayer (iATR de MT5 = media simple del rango verdadero).
 Salida: 09:55 de Tokio (justo antes del fixing de las 09:55). Pasa el rollover de las 00:00 servidor: cobra swap.
@@ -34,9 +34,9 @@ def festivos_japon(años) -> set:
     return f
 
 
-def dias_gotobi(inicio, fin, festivos=False) -> pd.Series:
+def dias_gotobi(inicio, fin, festivos=True) -> pd.Series:
     """Fechas gotobi entre inicio y fin -> tipo ('5-20', '25' o 'fin de mes').
-    Si el día no es hábil (fin de semana y, con festivos=True, festivo japonés), pasa al hábil anterior."""
+    Si el día no es hábil (fin de semana y, con festivos=True (real), festivo japonés), pasa al hábil anterior."""
     años = range(pd.Timestamp(inicio).year - 1, pd.Timestamp(fin).year + 2)
     fest = festivos_japon(años) if festivos else set()
     out = {}
@@ -52,12 +52,12 @@ def dias_gotobi(inicio, fin, festivos=False) -> pd.Series:
 
 
 def simular(df: pd.DataFrame, nombre="Gotobi JPY", simbolo="USDJPY", dias=None, salida=SALIDA_TOKIO,
-            sl_atr=SL_ATR, aleatorio=None, con_swap=True, festivos=False,
+            sl_atr=SL_ATR, aleatorio=None, con_swap=True, festivos=True,
             be=None, trail=None, tp=None) -> pd.DataFrame:
     """dias: None (gotobi reales) o lista de fechas de Tokio a operar (para controles).
     aleatorio: np.random.Generator -> sustituye los días gotobi por el mismo número de días hábiles al azar.
     salida: hora de Tokio de cierre ("09:55" = real).
-    festivos: False (real: el EA no tiene festivos cargados) o True -> ajusta y excluye los festivos japoneses.
+    festivos: True (real) -> ajusta y excluye los festivos japoneses; False -> solo los fines de semana.
     be: None (real) o k -> al llegar a +k R, el stop pasa a la entrada.
     trail: None (real) o (activación, distancia) en R -> desde +activación R, stop a 'distancia' R del máximo.
            El stop se actualiza con la vela cerrada y aplica desde la siguiente.
