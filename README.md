@@ -27,7 +27,7 @@ Each strategy is rebuilt bar by bar from M5 data with **realistic costs and swap
 | **Other** | 4 external components with their own position sizing | — |
 | **Paused** | Donchian gold, due to account size (24 Dec 2026) ⁴ | — |
 | **In reserve** | Own gold breakout (not traded) | — |
-| **Out** | Williams BTC (retired on 21 Dec 2026) · Williams USTEC · ORB DAX | ER trend (it lowered the simulated pass rate from 61 % to 44 %) |
+| **Out** | Williams BTC (retired on 24 Dec 2026) · Williams USTEC · ORB DAX | ER trend (it lowered the simulated pass rate from 61 % to 44 %) |
 
 ⁴ With $10,000 and gold at 2026 prices, its calculated position size is below the 0.01 lot minimum, so it was risking more than planned. It will return with a larger account; its replica stays in the repository.
 
@@ -155,7 +155,7 @@ flowchart LR
 
 | Strategy | Market | Trades | E[R] | t | p random | p MCPT | Reason |
 |---|---|---|---|---|---|---|---|
-| **Williams volatility breakout** | BTCUSD | 725 | +0.068 | 2.07 | 0.024 | 0.038 | Retired on 21 Dec 2026: passes both controls, but does not improve the portfolio's Monte Carlo |
+| **Williams volatility breakout** | BTCUSD | 725 | +0.068 | 2.07 | 0.024 | 0.038 | Retired on 24 Dec 2026: passes both controls, but does not improve the portfolio's Monte Carlo |
 | **Williams volatility breakout** | USTEC | 780 | +0.034 | 1.37 | 0.073 | 0.115 | Not in the portfolio: does not pass the controls |
 
 ### Donchian portfolio (gold + JPY + BTC, same risk per strategy)

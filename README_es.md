@@ -26,7 +26,7 @@ Cada estrategia se reconstruye vela a vela con datos M5, **costes y swaps realis
 | **Otros** | 4 componentes externos con su propia gestión de lote | — |
 | **En pausa** | Donchian oro, por tamaño de cuenta (24-dic-2026) ⁴ | — |
 | **En reserva** | Breakout propio en oro (no se opera) | — |
-| **Fuera** | Williams BTC (retirada el 21-dic-2026) · Williams USTEC · ORB DAX | Tendencia ER (bajaba el aprobado simulado del 61 % al 44 %) |
+| **Fuera** | Williams BTC (retirada el 24-dic-2026) · Williams USTEC · ORB DAX | Tendencia ER (bajaba el aprobado simulado del 61 % al 44 %) |
 
 ⁴ Con 10.000 $ y el oro a los precios de 2026, el lote que le toca es menor que el mínimo de 0,01, así que arriesgaba más de lo previsto. Volverá con una cuenta mayor; su réplica sigue en el repositorio.
 
@@ -154,7 +154,7 @@ flowchart LR
 
 | Estrategia | Mercado | Ops | E[R] | t | p azar | p MCPT | Motivo |
 |---|---|---|---|---|---|---|---|
-| **Williams volatility breakout** | BTCUSD | 725 | +0,068 | 2,07 | 0,024 | 0,038 | Retirada el 21-dic-2026: pasa los dos controles, pero no mejora el Montecarlo de la cartera |
+| **Williams volatility breakout** | BTCUSD | 725 | +0,068 | 2,07 | 0,024 | 0,038 | Retirada el 24-dic-2026: pasa los dos controles, pero no mejora el Montecarlo de la cartera |
 | **Williams volatility breakout** | USTEC | 780 | +0,034 | 1,37 | 0,073 | 0,115 | Fuera de la cartera: no pasa los controles |
 
 ### Cartera Donchian (oro + JPY + BTC, mismo riesgo por estrategia)
