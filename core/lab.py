@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from core.stats import ic_bootstrap
 
-REGISTRO = Path(__file__).resolve().parents[1] / "informes" / "registro_pruebas.csv"
+REGISTRO = Path(__file__).resolve().parents[1] / "1_investigacion" / "registro_pruebas.csv"
 
 
 def probar(ops: pd.DataFrame, linea: str, variante: str, guardar: bool = True) -> pd.Series:

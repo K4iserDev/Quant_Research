@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["notebooks"]   # análisis y registros de investigación, no código reutilizable
+extend-exclude = ["1_investigacion", "2_validacion"]   # análisis y registros de investigación, no código reutilizable
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]
