@@ -1,4 +1,4 @@
-"""Configuración de las tres Donchian de la Cartera_10_FTMO tras la revalidación.
+"""Configuración de las tres Donchian de la cartera FTMO (EA v3.11).
 Cada entrada: símbolo, filtro ADX, take profit, peso de cada lado (1 = riesgo completo)
 y si se bloquean las entradas en fin de semana (hora servidor)."""
 import sys

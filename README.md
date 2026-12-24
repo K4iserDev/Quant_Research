@@ -25,6 +25,7 @@ Each strategy is rebuilt bar by bar from M5 data with **realistic costs and swap
 | **Version** | Own EA v3.11 | — |
 | **Active** | Donchian gold, JPY and BTC · Range Breakout JPY · Gotobi · Gotobi post-fixing | Overnight Bias · Gotobi post-fixing · Turn of the month |
 | **Other** | 4 external components with their own position sizing | — |
+| **In reserve** | Own gold breakout (not traded) | — |
 | **Out** | Williams BTC (retired on 21 Dec 2026) · Williams USTEC · ORB DAX | ER trend (it lowered the simulated pass rate from 61 % to 44 %) |
 
 There are very few live trades so far: they do not prove anything yet.

@@ -24,6 +24,7 @@ Cada estrategia se reconstruye vela a vela con datos M5, **costes y swaps realis
 | **Versión** | EA propio v3.11 | — |
 | **Activas** | Donchian oro, JPY y BTC · Range Breakout JPY · Gotobi · Gotobi post-fixing | Overnight Bias · Gotobi post-fixing · Turn of the month |
 | **Otros** | 4 componentes externos con su propia gestión de lote | — |
+| **En reserva** | Breakout propio en oro (no se opera) | — |
 | **Fuera** | Williams BTC (retirada el 21-dic-2026) · Williams USTEC · ORB DAX | Tendencia ER (bajaba el aprobado simulado del 61 % al 44 %) |
 
 En real hay muy pocas operaciones: todavía no demuestran nada.
