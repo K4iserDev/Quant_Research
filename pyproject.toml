@@ -1,5 +1,5 @@
 [project]
-name = "quant-research"
+name = "trading-bots-portfolio"
 version = "0.1.0"
 description = "Research framework to replicate and validate the strategies of an FTMO portfolio"
 requires-python = ">=3.12"

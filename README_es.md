@@ -1,4 +1,4 @@
-# 📊 Quant Research · De la idea a la cartera de robots de trading
+# 📊 Trading Bots Portfolio · De la idea a la cartera
 
 *[Read in English](README.md)*
 
@@ -137,8 +137,8 @@ python herramientas/revision_backtest.py revision/config_revision.json
 ## 🚀 Inicio rápido
 
 ```bash
-git clone https://github.com/K4iserDev/Quant_Research.git
-cd Quant_Research
+git clone https://github.com/K4iserDev/trading-bots-portfolio.git
+cd trading-bots-portfolio
 
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # Windows PowerShell
@@ -159,7 +159,7 @@ Los cuadernos están en `1_investigacion/` y `2_validacion/`.
 ## 🗂️ Estructura del proyecto
 
 ```
-Quant_Research/
+trading-bots-portfolio/
 ├── 1_investigacion/      # cuadernos con las variantes probadas y registro_pruebas.csv
 ├── 2_validacion/         # informe final de cada estrategia y sus figuras
 ├── 3_cartera/            # mi cartera de robots, una ficha por robot
