@@ -19,7 +19,7 @@
 3. **[Portfolio](#portfolio).** I decide what is traded, with how much risk and what is retired, based on what it adds to the whole.
 4. **[Monitoring](#monitoring).** I compare what the live account does with what the backtest said.
 
-**Where it stands today:** 5 own strategies active in a $10,000 FTMO challenge and 3 in a futures account under evaluation. In the base case, which keeps only half of the backtest's profit, the simulation of the 5 FTMO strategies passes the challenge **94.7 %** of the time, with a median of 346 trading days. There are very few live trades so far: they do not prove anything yet.
+**Where it stands today:** 5 own strategies active in a $10,000 FTMO challenge and 3 in a futures account under evaluation. In the base case, which keeps only half of the backtest's profit, the simulation of the 5 FTMO strategies passes the challenge **94.7 %** of the time, with a median of 346 trading days.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
@@ -38,7 +38,7 @@ flowchart LR
     D -- deviates --> C
 ```
 
-*This is the path I aim for, not a perfect one: the portfolio holds strategies that do not pass every control or whose controls are not published yet. The sections below say which ones and why they stay.*
+
 
 <a id="research"></a>
 
@@ -53,8 +53,6 @@ The notebooks in [`1_investigacion/`](1_investigacion) (in Spanish) hold the var
 | **Range Breakout:** breakout of the early-morning range | USDJPY | [Range Breakout](1_investigacion/investigacion_range_breakout.ipynb) |
 | **Overnight Bias:** where New York opens within the overnight range sets the direction | Nasdaq | [Overnight Bias](1_investigacion/investigacion_overnight_bias.ipynb) |
 | **Williams:** breakout of a fraction of the previous day's range | BTC and Nasdaq | [Williams](1_investigacion/investigacion_williams.ipynb) |
-
-**Commercial bots.** I have also rebuilt in Python 23 strategies of the 4 commercial EAs running on the account, to understand how they work. They are not own ideas, and the account trades the original EAs, not my replicas: [what they are and the doubts they leave](docs/en/external_components.md).
 
 <a id="validation"></a>
 
@@ -93,7 +91,6 @@ Gotobi post-fixing and the three futures strategies have a backtest, but their c
 | **Active** | Donchian JPY and BTC · Range Breakout JPY · Gotobi · Gotobi post-fixing | Overnight Bias · Gotobi post-fixing · Turn of the month |
 | **Paused** | Donchian gold, due to account size | — |
 | **Retired or discarded** | Williams BTC · Williams USTEC · ORB DAX | ER trend |
-| **External** | 4 commercial EAs with their own position sizing | — |
 
 **Passing the controls is not enough, and failing one does not always rule a strategy out.** Williams BTC passes them and is out because it does not improve the whole. Donchian gold and BTC do not pass the random control: I keep them because the daily correlation between the three Donchian strategies is 0.07 at most, and together they fall less than gold or BTC alone. That is a portfolio decision, not proof that they work on their own.
 
