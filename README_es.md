@@ -2,7 +2,7 @@
 
 *[Read in English](README.md)*
 
-[![tests](https://github.com/K4iserDev/trading-bots-portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/K4iserDev/trading-bots-portfolio/actions/workflows/tests.yml)
+[![tests](https://github.com/asier-martin/trading-bots-portfolio/actions/workflows/tests.yml/badge.svg)](https://github.com/asier-martin/trading-bots-portfolio/actions/workflows/tests.yml)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green?style=flat)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white)
@@ -134,7 +134,7 @@ python herramientas/revision_backtest.py revision/config_revision.json
 ## 🚀 Inicio rápido
 
 ```bash
-git clone https://github.com/K4iserDev/trading-bots-portfolio.git
+git clone https://github.com/asier-martin/trading-bots-portfolio.git
 cd trading-bots-portfolio
 
 python -m venv .venv
@@ -211,4 +211,4 @@ Los datos de mercado no se incluyen y son de sus dueños.
 
 ---
 
-**Autor:** Asier Martin · [GitHub](https://github.com/K4iserDev) · [LinkedIn](https://www.linkedin.com/in/asier-martin01)
+**Autor:** Asier Martin · [GitHub](https://github.com/asier-martin) · [LinkedIn](https://www.linkedin.com/in/asier-martin01)
