@@ -19,7 +19,7 @@
 3. **[Cartera](#cartera).** Decido qué se opera, con cuánto riesgo y qué se retira, según lo que aporta al conjunto.
 4. **[Seguimiento](#seguimiento).** Comparo lo que hace la cuenta real con lo que decía el backtest.
 
-**Dónde está hoy:** 5 estrategias propias activas en un challenge de FTMO de 10.000 $ y 3 en una cuenta de futuros en evaluación. En el caso base, que solo conserva la mitad de la ganancia del backtest, la simulación de las 5 de FTMO aprueba el challenge el **94,7 %** de las veces, con una mediana de 346 días de trading. En real hay muy pocas operaciones: todavía no demuestran nada.
+**Dónde está hoy:** 5 estrategias propias activas en un challenge de FTMO de 10.000 $ y 3 en una cuenta de futuros en evaluación. En el caso base, que solo conserva la mitad de la ganancia del backtest, la simulación de las 5 de FTMO aprueba el challenge el **94,7 %** de las veces, con una mediana de 346 días de trading.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/cartera_edge_dark.png">
@@ -38,7 +38,7 @@ flowchart LR
     D -- se desvía --> C
 ```
 
-*Es el recorrido que busco, no uno perfecto: en la cartera hay estrategias que no superan todos los controles o que aún no tienen los suyos publicados. Abajo se dice cuáles y por qué siguen.*
+
 
 <a id="investigacion"></a>
 
@@ -53,8 +53,6 @@ Los cuadernos de [`1_investigacion/`](1_investigacion) recogen las variantes pro
 | **Range Breakout:** ruptura del rango de la madrugada | USDJPY | [Range Breakout](1_investigacion/investigacion_range_breakout.ipynb) |
 | **Overnight Bias:** la apertura de Nueva York dentro del rango nocturno marca la dirección | Nasdaq | [Overnight Bias](1_investigacion/investigacion_overnight_bias.ipynb) |
 | **Williams:** ruptura de una parte del rango del día anterior | BTC y Nasdaq | [Williams](1_investigacion/investigacion_williams.ipynb) |
-
-**Robots comerciales.** También he reconstruido en Python 23 estrategias de los 4 EAs comerciales que lleva la cuenta, para entender cómo funcionan. No son ideas propias, y la cuenta opera los EAs originales, no mis réplicas: [cómo son y qué dudas dejan](docs/es/componentes_externos.md).
 
 <a id="validacion"></a>
 
@@ -93,7 +91,6 @@ Gotobi post-fixing y las tres estrategias de futuros tienen backtest, pero sus c
 | **Activas** | Donchian JPY y BTC · Range Breakout JPY · Gotobi · Gotobi post-fixing | Overnight Bias · Gotobi post-fixing · Turn of the month |
 | **En pausa** | Donchian oro, por tamaño de cuenta | — |
 | **Retiradas o descartadas** | Williams BTC · Williams USTEC · ORB DAX | Tendencia ER |
-| **Externos** | 4 EAs comerciales con su propia gestión de lote | — |
 
 **Pasar los controles no basta, y fallar uno no siempre descarta.** Williams BTC los pasa y está fuera porque no mejora el conjunto. Las Donchian de oro y BTC no pasan el control al azar: las mantengo porque la correlación diaria entre las tres Donchian es de 0,07 como mucho y juntas caen menos que el oro o el BTC por separado. Es una decisión de cartera, no una prueba de que funcionen solas.
 
