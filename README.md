@@ -94,8 +94,6 @@ Gotobi post-fixing and the three futures strategies have a backtest, but their c
 
 **Passing the controls is not enough, and failing one does not always rule a strategy out.** Williams BTC passes them and is out because it does not improve the whole. Donchian gold and BTC do not pass the random control: I keep them because the daily correlation between the three Donchian strategies is 0.07 at most, and together they fall less than gold or BTC alone. That is a portfolio decision, not proof that they work on their own.
 
-**The external components came in another way:** they are commercial EAs chosen looking at their backtests over this same period, not with these controls. That is why their results are always shown separately.
-
 **Risk on FTMO:** 0.6 % base per trade, half after losing 2 % and a quarter after losing 4 %, with own stops before FTMO's limits ([all the rules](3_cartera/README.md#risk-management)).
 
 | Simulation from $10,000 | Profit kept | Passes both phases | Hits the total stop | Median |
@@ -103,7 +101,7 @@ Gotobi post-fixing and the three futures strategies have a backtest, but their c
 | **5 own strategies only** | 50 % (base) | 94.7 % | 0.1 % | 346 days |
 | | 25 % | 63.4 % | 2.3 % | 466 days |
 
-A backtest is always optimistic, so it is repeated keeping only part of its profit: [full Monte Carlo, also with the external components](docs/en/montecarlo.md) · [futures account](docs/en/lucidflex.md).
+A backtest is always optimistic, so it is repeated keeping only part of its profit: [full Monte Carlo](docs/en/montecarlo.md) · [futures account](docs/en/lucidflex.md).
 
 <a id="monitoring"></a>
 
@@ -184,7 +182,6 @@ trading-bots-portfolio/
 ├── core/
 │   ├── datos.py          # MT5 CSV loader, data quality checks, cost model per symbol
 │   ├── motor.py          # common trade format, ADX, swaps, summary metrics
-│   ├── giros.py          # shared pieces of the swing breakout replicas
 │   ├── montecarlo.py     # FTMO challenge simulation
 │   ├── stats.py          # random-entry control, candle permutation, MCPT, bootstrap CI
 │   ├── lab.py            # test log and Bonferroni threshold
@@ -192,7 +189,7 @@ trading-bots-portfolio/
 ├── herramientas/         # Dukascopy → MT5 converter, README charts and live vs backtest review
 ├── tests/                # cases with a known answer, run automatically on GitHub
 ├── revision/             # review template; live trades are git-ignored
-├── data/                 # market data (git-ignored, except the news calendar; see data/README.md)
+├── data/                 # market data (git-ignored; see data/README.md)
 ├── docs/                 # details in Spanish (es/) and English (en/) and README charts
 ├── demo.py               # a bot on made-up candles, no market data needed
 ├── requirements.txt      # plus requirements-dev.txt for the tests
@@ -210,7 +207,7 @@ trading-bots-portfolio/
 
 [MIT](LICENSE): you may use, change and share the code as long as you keep the copyright notice. It comes with no warranty, and nothing here is investment advice.
 
-**Exception:** the replicas of the commercial EAs (`estrategias/ruptura_giros_*.py` and `core/giros.py`) are not covered by the license. They are published for study only and I give no permission to reuse them. The license does not cover the original EAs or the market data either, which belong to their owners.
+Market data is not included and belongs to its owners.
 
 ---
 

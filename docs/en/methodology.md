@@ -28,8 +28,8 @@ flowchart LR
 |                                    |                                                                                                  |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------ |
 | **Source**                   | MetaTrader 5 exports (broker server time, NY+7)                                                  |
-| **Timeframe**                | M5 candles (M1 for the replicas of the external components)                                                                                       |
-| **Markets**                  | XAUUSD, XAGUSD, USDJPY and JPY crosses, EURUSD, GBPUSD, BTCUSD, US500, USTEC, DE40, USOIL                               |
+| **Timeframe**                | M5 candles |
+| **Markets**                  | XAUUSD, XAGUSD, USDJPY and JPY crosses, BTCUSD, US500, USTEC, DE40 |
 | **Development / Validation** | 2020–2023 / 2024–2026 (validation never used for tuning)                                       |
 | **Costs**                    | Spread with a realistic floor (the export underestimates it) + slippage + commission, per symbol |
 | **Swaps**                    | Overnight swap per night with the triple-swap day (Wednesday, Friday for crypto)                 |

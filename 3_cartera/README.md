@@ -4,6 +4,8 @@
 
 *Updated on 24 Dec 2026.* Each bot has a card (in Spanish) in the folder of its status. When its status changes, the card moves to another folder and the reason is written down.
 
+Only my own strategies are listed here, and every result is theirs, not the whole account's.
+
 ## FTMO 2-Step 10k Swing (MetaTrader 5)
 
 Challenge since 23 Nov 2026, with an own EA (v3.11).
@@ -32,10 +34,6 @@ Futures account under evaluation. The exact rules are not published ([results an
 | [Turn of the month](activas/lucid_turn_of_the_month.md) | MES + MYM | 🟢 Active | Backtest with PF 1.47 and 1.49 |
 | ER trend | — | 🔴 Out | It lowered the simulated pass rate from 61 % to 44 % |
 
-## External components
-
-The FTMO account also runs 4 commercial EAs, for oil, gold, forex and Nasdaq. They are not own ideas and did not go through these controls: they were chosen looking at their backtests. The [Python replicas](../docs/en/external_components.md) help to understand them, but **the account trades the originals**.
-
 <a id="risk-management"></a>
 
 ## 🛡️ Risk management (FTMO account)
@@ -50,6 +48,4 @@ The goal is to stay away from FTMO's limits (−5 % daily and −10 % total) eve
 | **Daily stop** | −4 %, before FTMO's limit |
 | **Total stop** | −9 %, before FTMO's limit |
 
-**External components:** the account also runs 4 commercial EAs with their own position sizing. They are not own strategies: their results are always shown separately ([full account](../docs/en/montecarlo.md#full-account)), and the drawdown cuts do not apply to them.
-
-*The main Monte Carlo applies the drawdown cuts and the own stops, with the own strategies only.*
+*The [Monte Carlo](../docs/en/montecarlo.md) applies these cuts and stops to the own strategies.*

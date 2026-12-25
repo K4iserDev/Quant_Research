@@ -90,8 +90,8 @@ for nombre, t in TEMAS.items():
 
     fig.text(0.08, 0.955, "Cartera FTMO · simulación de Montecarlo", color=t["ink"], fontsize=17,
              fontweight="bold")
-    fig.text(0.08, 0.925, f"{N:,} trayectorias".replace(",", ".") + f" · bootstrap por bloques de {BLOQUE} días · "
-             f"riesgo base {es(RIESGO_BASE, 2)} % · "
+    fig.text(0.08, 0.925, "5 estrategias propias · " + f"{N:,} trayectorias".replace(",", ".")
+             + f" · bootstrap por bloques de {BLOQUE} días · riesgo base {es(RIESGO_BASE, 2)} % · "
              f"se conserva el {EDGE_BASE * 100:.0f} % del edge", color=t["ink2"], fontsize=11)
     x0 = 0.08
     for v, k in stats:

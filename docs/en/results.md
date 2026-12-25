@@ -9,7 +9,7 @@
   <img src="../cartera_edge_light.png" alt="FTMO portfolio: cumulative equity and drawdown, MT5 backtest">
 </picture>
 
-**Current portfolio:** 5 own strategies · base risk 0.60 % per trade · no compounding · MT5 backtest (1-min OHLC), January 2020 to December 2026. Donchian gold (paused) and external components not included.
+**Current portfolio:** 5 own strategies · base risk 0.60 % per trade · no compounding · MT5 backtest (1-min OHLC), January 2020 to December 2026. Donchian gold (paused) not included. Results are for the own strategies, not for the whole account.
 
 <img src="../cartera_metricas_dark.png" alt="FTMO portfolio: monthly returns heatmap, yearly totals and metrics per strategy">
 

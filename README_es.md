@@ -94,8 +94,6 @@ Gotobi post-fixing y las tres estrategias de futuros tienen backtest, pero sus c
 
 **Pasar los controles no basta, y fallar uno no siempre descarta.** Williams BTC los pasa y está fuera porque no mejora el conjunto. Las Donchian de oro y BTC no pasan el control al azar: las mantengo porque la correlación diaria entre las tres Donchian es de 0,07 como mucho y juntas caen menos que el oro o el BTC por separado. Es una decisión de cartera, no una prueba de que funcionen solas.
 
-**Los componentes externos entraron por otra vía:** son EAs comerciales elegidos viendo sus backtests sobre este mismo periodo, no con estos controles. Por eso sus resultados van siempre aparte.
-
 **Riesgo en FTMO:** 0,6 % base por operación, la mitad al perder un 2 % y una cuarta parte al perder un 4 %, con cortes propios antes de los límites de FTMO ([todas las reglas](3_cartera/README_es.md#gestion-de-riesgo)).
 
 | Simulación desde 10.000 $ | Ganancia que se conserva | Aprueba las dos fases | Toca el corte total | Mediana |
@@ -103,7 +101,7 @@ Gotobi post-fixing y las tres estrategias de futuros tienen backtest, pero sus c
 | **Solo las 5 propias** | 50 % (base) | 94,7 % | 0,1 % | 346 días |
 | | 25 % | 63,4 % | 2,3 % | 466 días |
 
-Un backtest siempre es optimista, así que se repite conservando solo una parte de su ganancia: [Montecarlo completo, también con los componentes externos](docs/es/montecarlo.md) · [cuenta de futuros](docs/es/lucidflex.md).
+Un backtest siempre es optimista, así que se repite conservando solo una parte de su ganancia: [Montecarlo completo](docs/es/montecarlo.md) · [cuenta de futuros](docs/es/lucidflex.md).
 
 <a id="seguimiento"></a>
 
@@ -184,7 +182,6 @@ trading-bots-portfolio/
 ├── core/
 │   ├── datos.py          # carga de CSV de MT5, control de calidad y modelo de costes por símbolo
 │   ├── motor.py          # formato común de operaciones, ADX, swaps y métricas
-│   ├── giros.py          # piezas comunes de las réplicas de ruptura de giros
 │   ├── montecarlo.py     # simulación del challenge de FTMO
 │   ├── stats.py          # control al azar, permutación de velas, MCPT e IC por bootstrap
 │   ├── lab.py            # registro de pruebas y umbral de Bonferroni
@@ -192,7 +189,7 @@ trading-bots-portfolio/
 ├── herramientas/         # conversor Dukascopy → MT5, gráficos del README y revisión real frente a backtest
 ├── tests/                # casos con respuesta conocida, se ejecutan solos en GitHub
 ├── revision/             # plantilla de la revisión; las operaciones reales están ignoradas por git
-├── data/                 # datos de mercado (ignorados por git, salvo el calendario de noticias; ver data/README.md)
+├── data/                 # datos de mercado (ignorados por git; ver data/README.md)
 ├── docs/                 # detalle en español (es/) e inglés (en/) y gráficos del README
 ├── demo.py               # un robot sobre velas inventadas, sin datos de mercado
 ├── requirements.txt      # y requirements-dev.txt para los tests
@@ -210,7 +207,7 @@ trading-bots-portfolio/
 
 [MIT](LICENSE): puedes usar, cambiar y compartir el código si mantienes el aviso de autoría. Se ofrece sin garantía, y nada de lo que hay aquí es una recomendación de inversión.
 
-**Excepción:** las réplicas de los EAs comerciales (`estrategias/ruptura_giros_*.py` y `core/giros.py`) quedan fuera de la licencia. Están publicadas solo para estudiarlas y no doy permiso para reutilizarlas. La licencia tampoco cubre los EAs originales ni los datos de mercado, que son de sus dueños.
+Los datos de mercado no se incluyen y son de sus dueños.
 
 ---
 

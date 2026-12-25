@@ -9,7 +9,7 @@
   <img src="../cartera_edge_light.png" alt="Cartera FTMO: equity acumulada y drawdown, backtest MT5">
 </picture>
 
-**Cartera actual:** 5 estrategias propias · riesgo base 0,60 % por operación · sin interés compuesto · backtest MT5 (OHLC 1 min), de enero de 2020 a diciembre de 2026. Sin Donchian oro (en pausa) ni los componentes externos.
+**Cartera actual:** 5 estrategias propias · riesgo base 0,60 % por operación · sin interés compuesto · backtest MT5 (OHLC 1 min), de enero de 2020 a diciembre de 2026. Sin Donchian oro (en pausa). Los resultados son de las estrategias propias, no de la cuenta entera.
 
 <img src="../cartera_metricas_dark.png" alt="Cartera FTMO: rentabilidad mensual, total por año y métricas por estrategia">
 

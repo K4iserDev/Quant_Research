@@ -28,8 +28,8 @@ flowchart LR
 | | |
 |---|---|
 | **Fuente** | Exportaciones de MetaTrader 5 (hora del servidor del bróker, NY+7) |
-| **Timeframe** | Velas M5 (M1 en las réplicas de los componentes externos) |
-| **Mercados** | XAUUSD, XAGUSD, USDJPY y cruces del yen, EURUSD, GBPUSD, BTCUSD, US500, USTEC, DE40, USOIL |
+| **Timeframe** | Velas M5 |
+| **Mercados** | XAUUSD, XAGUSD, USDJPY y cruces del yen, BTCUSD, US500, USTEC, DE40 |
 | **Desarrollo / Validación** | 2020–2023 / 2024–2026 (la validación nunca se usa para ajustar) |
 | **Costes** | Spread con un mínimo realista (el export lo subestima) + slippage + comisión, por símbolo |
 | **Swaps** | Swap por noche con el día de swap triple (miércoles; viernes en cripto) |

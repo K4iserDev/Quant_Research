@@ -4,6 +4,8 @@
 
 *Actualizado el 24-dic-2026.* Cada robot tiene una ficha en la carpeta de su estado. Cuando cambia de estado, su ficha cambia de carpeta y se anota el motivo.
 
+Aquí solo están mis estrategias propias, y todos los resultados son de ellas, no de la cuenta entera.
+
 ## FTMO 2-Step 10k Swing (MetaTrader 5)
 
 Challenge desde el 23-nov-2026, con un EA propio (v3.11).
@@ -32,10 +34,6 @@ Cuenta de futuros en evaluación. Las reglas exactas no se publican ([resultados
 | [Turn of the month](activas/lucid_turn_of_the_month.md) | MES + MYM | 🟢 Activo | Backtest con PF 1,47 y 1,49 |
 | Tendencia ER | — | 🔴 Fuera | Bajaba el aprobado simulado del 61 % al 44 % |
 
-## Componentes externos
-
-La cuenta de FTMO lleva además 4 EAs comerciales, de petróleo, oro, divisas y Nasdaq. No son ideas propias y no pasaron por estos controles: se eligieron viendo sus backtests. Las [réplicas en Python](../docs/es/componentes_externos.md) sirven para entenderlos, pero **la cuenta opera los originales**.
-
 <a id="gestion-de-riesgo"></a>
 
 ## 🛡️ Gestión de riesgo (cuenta FTMO)
@@ -50,6 +48,4 @@ El objetivo es no acercarse a los límites de FTMO (−5 % diario y −10 % tota
 | **Corte diario** | −4 %, antes del límite de FTMO |
 | **Corte total** | −9 %, antes del límite de FTMO |
 
-**Componentes externos:** la cuenta incluye además 4 EAs comerciales con su propia gestión de lote. No son estrategias propias: sus resultados van siempre aparte ([cuenta completa](../docs/es/montecarlo.md#cuenta-completa)), y los recortes por pérdidas no les afectan.
-
-*El Montecarlo principal aplica los recortes por pérdidas y los cortes propios, solo con las estrategias propias.*
+*El [Montecarlo](../docs/es/montecarlo.md) aplica estos recortes y cortes a las estrategias propias.*
