@@ -75,6 +75,22 @@ Cada estrategia tiene que ganar más que la misma estrategia con entradas o dire
 
 Gotobi post-fixing y las tres estrategias de futuros tienen backtest, pero sus controles y sus reglas exactas no están publicados aquí.
 
+### ¿Y si es suerte?
+
+Quien prueba 200 ideas encuentra alguna buena por pura suerte, igual que quien tira muchas veces una moneda acaba viendo una racha de caras. Los p de la tabla no lo corrigen: miran cada prueba por separado.
+
+El [registro](1_investigacion/registro_pruebas.csv) guarda 202 variantes. Para compensar todas a la vez (corrección de Bonferroni), una estrategia necesitaría una t de **3,66**, en lugar de la habitual de 1,96. La t mide cuánto se aleja el resultado de cero en comparación con su ruido.
+
+| Estrategia | t en 2020–2023 | ¿Llega a 3,66? |
+|---|---|---|
+| **Gotobi** | 3,74 | ✅ Sí, por poco |
+| **Overnight Bias** (versión antigua) | 3,26 | ❌ No |
+| **Range Breakout** | 2,47 | ❌ No |
+| **Donchian oro** | 2,19 | ❌ No |
+| **Williams** BTC / USTEC | 2,07 / 1,37 | ❌ No |
+
+Es un listón muy duro: trata las 202 variantes como ideas distintas, cuando muchas son casi iguales. No llegar no demuestra que una estrategia no funcione, sino que estos datos no bastan para descartar la suerte. Por eso las demás están en la cartera como apuestas razonables, no como ventajas demostradas, y por eso importa lo que hagan en real.
+
 **Más detalle:** [informe de cada estrategia](2_validacion) · [tablas completas](docs/es/resultados.md) · [metodología, costes y limitaciones](docs/es/metodologia.md)
 
 <a id="cartera"></a>
@@ -108,6 +124,35 @@ Un backtest siempre es optimista, así que se repite conservando solo una parte 
 ## 4 · Seguimiento
 
 La pregunta que falta por responder es si la cuenta real se parece al backtest. Los datos de la cuenta se recogen de forma automática y cada semana se preparan en un informe, con ayuda de IA, que avisa si algo se desvía.
+### Resultados reales del primer mes
+
+*Operaciones cerradas del 23-nov al 24-dic-2026, solo de mis estrategias propias. No es el resultado de la cuenta entera. Se actualizará cada mes.*
+
+| Estrategia | Operaciones | Resultado, % de la cuenta | R real / backtest ¹ | Percentil ² | Lectura |
+|---|---|---|---|---|---|
+| **Range Breakout** | 26 | +1,24 % | +4,83 / +5,11 | 61 | Normal |
+| **Donchian BTC** | 12 | +0,54 % | +1,44 / +1,19 | 41 | Normal |
+| **Gotobi** | 6 | −0,15 % | −0,21 / +0,28 | 20 | Pocas operaciones. Una entró casi 7 horas tarde y explica la diferencia |
+| **Donchian JPY** | 24 | −0,94 % | −4,64 / −4,18 | 7 | Racha mala, y el backtest también pierde |
+| **Gotobi post-fixing** | 0 | — | — | — | No ha operado: el backtest hizo 6 operaciones |
+| **Donchian oro** (en pausa) | 8 | −2,38 % | −3,48 / −3,46 | 2 | Racha muy mala, con más riesgo del previsto por el lote mínimo |
+| **Williams BTC** (retirada) | 16 | +0,80 % | — | — | Retirada: no mejora la cartera |
+| Otras ya retiradas ³ | 27 | −1,24 % | — | — | Fuera de la cartera |
+| **Total** | **119** | **−2,13 %** | | | |
+
+¹ Suma de R en las operaciones que están en los dos sitios. 1 R es lo que se arriesga en cada una.<br>
+² Lugar que ocupa el mes real entre todos los periodos igual de largos de su backtest: 50 es lo típico y menos de 5, muy raro.<br>
+³ Williams USTEC, ORB DAX y otras pruebas propias.
+
+**Qué se puede concluir:** la ejecución se parece mucho al backtest, porque las mismas operaciones dan casi el mismo resultado. **Qué no:** si las estrategias ganan dinero. Un mes es muy poco para saberlo.
+
+**Para leerla bien:**
+
+- Hasta el 14-dic las estrategias llevaban otros lotes. Eso cambia el porcentaje de la cuenta, pero no los R.
+- Los R y el percentil no cuentan las posiciones que se cerraron todas a la vez el 27-nov y el 24-dic, porque esa salida no es de la estrategia.
+- 7 operaciones reales no están en el backtest, y a las reales les faltan 2 del backtest, además de las 6 de Gotobi post-fixing.
+
+### Cómo se revisa
 
 `herramientas/revision_backtest.py` cruza las operaciones reales (MT5 y NinjaTrader 8) con el backtest de cada estrategia y avisa de las que se desvían:
 
