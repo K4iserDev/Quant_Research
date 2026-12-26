@@ -73,6 +73,22 @@ Each strategy has to earn more than the same strategy with random entries or dir
 
 ¹ Longs / shorts.
 
+### What if it is luck?
+
+Try 200 ideas and some will look good by pure luck, just as someone who keeps tossing a coin ends up seeing a run of heads. The p-values in the table do not correct for that: they look at each test on its own.
+
+The [test log](1_investigacion/registro_pruebas.csv) holds 202 variants. To make up for all of them at once (Bonferroni correction), a strategy would need a t-statistic of **3.66** instead of the usual 1.96. The t-statistic measures how far the result is from zero compared with its noise.
+
+| Strategy | t in 2020–2023 | Reaches 3.66? |
+|---|---|---|
+| **Gotobi** | 3.74 | ✅ Yes, only just |
+| **Overnight Bias** (old version) | 3.26 | ❌ No |
+| **Range Breakout** | 2.47 | ❌ No |
+| **Donchian gold** | 2.19 | ❌ No |
+| **Williams** BTC / USTEC | 2.07 / 1.37 | ❌ No |
+
+This is a very hard bar: it treats the 202 variants as separate ideas, when many are nearly the same. Missing it does not prove that a strategy does not work, only that this data is not enough to rule out luck. That is why the others are in the portfolio as reasonable bets, not proven edges, and why their live results matter.
+
 Gotobi post-fixing and the three futures strategies have a backtest, but their controls and exact rules are not published here.
 
 **More detail:** [report of each strategy](2_validacion) (in Spanish) · [full tables](docs/en/results.md) · [methodology, costs and limitations](docs/en/methodology.md)
@@ -108,6 +124,36 @@ A backtest is always optimistic, so it is repeated keeping only part of its prof
 ## 4 · Monitoring
 
 The question still open is whether the live account behaves like the backtest. Account data is collected automatically, and every week it goes into a report, prepared with the help of AI, that warns if something deviates.
+
+### Live results of the first month
+
+*Trades closed from 23 Nov to 24 Dec 2026, from my own strategies only. This is not the result of the whole account. It will be updated every month.*
+
+| Strategy | Trades | Result, % of the account | Live R / backtest ¹ | Percentile ² | Reading |
+|---|---|---|---|---|---|
+| **Range Breakout** | 26 | +1.24 % | +4.83 / +5.11 | 61 | Normal |
+| **Donchian BTC** | 12 | +0.54 % | +1.44 / +1.19 | 41 | Normal |
+| **Gotobi** | 6 | −0.15 % | −0.21 / +0.28 | 20 | Few trades. One entered almost 7 hours late and explains the gap |
+| **Donchian JPY** | 24 | −0.94 % | −4.64 / −4.18 | 7 | Bad run, and the backtest loses too |
+| **Gotobi post-fixing** | 0 | — | — | — | Has not traded: the backtest made 6 trades |
+| **Donchian gold** (paused) | 8 | −2.38 % | −3.48 / −3.46 | 2 | Very bad run, with more risk than planned because of the minimum lot |
+| **Williams BTC** (retired) | 16 | +0.80 % | — | — | Retired: it does not improve the portfolio |
+| Others already retired ³ | 27 | −1.24 % | — | — | Out of the portfolio |
+| **Total** | **119** | **−2.13 %** | | | |
+
+¹ Sum of R over the trades found in both. 1 R is the amount risked on each trade.<br>
+² Where the live month ranks among all periods of the same length in its backtest: 50 is typical and below 5 is very rare.<br>
+³ Williams USTEC, ORB DAX and other tests of my own.
+
+**What this shows:** execution is very close to the backtest, because the same trades give almost the same result. **What it does not show:** whether the strategies make money. One month is far too short to tell.
+
+**To read it properly:**
+
+- Until 14 Dec the strategies used other lot sizes. That changes the percentage of the account, but not the R.
+- R and percentile leave out the positions that were all closed at once on 27 Nov and 24 Dec, because that exit does not belong to the strategy.
+- 7 live trades are not in the backtest, and 2 backtest trades are missing live, besides the 6 of Gotobi post-fixing.
+
+### How it is reviewed
 
 `herramientas/revision_backtest.py` matches live trades (MT5 and NinjaTrader 8) with the backtest of each strategy and flags the ones that deviate:
 
