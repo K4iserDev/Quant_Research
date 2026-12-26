@@ -8,6 +8,6 @@
 
 **Validación.** Forma parte del backtest de la cartera en MT5. Sus reglas exactas, su réplica y sus controles no se publican.
 
-**Por qué está aquí.** Completa a Gotobi con el movimiento contrario. En real hay muy pocas operaciones: aún no demuestran nada.
+**Por qué está aquí.** Completa a Gotobi con el movimiento contrario.En real no ha hecho ninguna operación hasta el 24-dic-2026, y en esas fechas el backtest hizo 6.
 
 **Enlaces:** [resultados de la cartera](../../docs/es/resultados.md)
